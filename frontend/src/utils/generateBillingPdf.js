@@ -1,5 +1,7 @@
 import jsPDF from 'jspdf';
 import { INVOICE_LOGO } from './invoiceLogo';
+import { generateAdvancePdf } from './generateAdvancePdf';
+import { generateEstimatePdf } from './generateEstimatePdf';
 
 // Builds the PDF for a billing document (Tax Invoice, Proforma, Estimate, Quotation)
 // saved by /api/billing/docs. All numbers come from the server — nothing is recalculated here
@@ -68,10 +70,14 @@ const LINE = 1.2; // line height, as a multiple of the font size
 const MIN_FIT = 5.5; // smallest font size text is shrunk to
 
 export function generateBillingPdf(doc, company = {}) {
+  const stage = doc.doc_type === 'INV' ? (doc.billing_stage || 'FULL') : 'FULL';
+  // Advance invoices have their own layout, matching the company's proforma
+  if (stage === 'ADVANCE') return generateAdvancePdf(doc, company);
+  // Estimates follow the company's estimate sheet
+  if (doc.doc_type === 'EST') return generateEstimatePdf(doc, company);
+
   const pdf = new jsPDF({ unit: 'pt', format: [612, PAGE_H] });
   const isInvoice = doc.doc_type === 'INV' || doc.doc_type === 'PI';
-  const stage = doc.doc_type === 'INV' ? (doc.billing_stage || 'FULL') : 'FULL';
-  const isAdvance = stage === 'ADVANCE';
   const advances = stage === 'FINAL' ? (doc.adjusted_advances || []) : [];
   const items = doc.items || [];
   const companyName = company.name || 'AI Collective';
@@ -133,7 +139,7 @@ export function generateBillingPdf(doc, company = {}) {
     ? [{ c: 3, t, b: true, s: 8.5 }, { c: 4, t: value, fit: true, s: 10, a: 'center' }] : []);
 
   // ── Title, company and document details
-  const title = isAdvance ? 'ADVANCE INVOICE' : (DOC_TITLES[doc.doc_type] || doc.doc_type);
+  const title = DOC_TITLES[doc.doc_type] || doc.doc_type;
   row(29, [{ c: 1, t: title, b: true, s: 12, a: 'center', fit: true }]);
   row(22, [label('Bill From', true)]);
   row(37, [label('Company Name:'), { c: 1, t: companyName.toUpperCase(), s: 9.5 }, ...meta(NUMBER_LABEL[doc.doc_type] || 'No', doc.doc_number)]);
@@ -158,7 +164,7 @@ export function generateBillingPdf(doc, company = {}) {
   ]);
   itemHeader();
   const gstRate = Number(doc.tax_rate);
-  const gstPct = isAdvance || doc.tax_mode === 'NONE' ? '-'
+  const gstPct = doc.tax_mode === 'NONE' ? '-'
     : doc.tax_mode === 'CGST_SGST' && gstRate ? `${gstRate / 2}% + ${gstRate / 2}%` : `${gstRate}%`;
   items.forEach((it, i) => {
     const desc = String(it.description || '') + (it.sac ? `\nSAC: ${it.sac}` : '');
@@ -179,9 +185,8 @@ export function generateBillingPdf(doc, company = {}) {
     { c: 4, t, b: true, s: 8.5 }, { c: 5, t: typeof value === 'string' ? value : plain(value), a: 'right', fit: true, s: 10.5 },
   ]);
   total('Sub Total', doc.subtotal);
-  total('GST Amount', isAdvance ? 'In final invoice' : doc.tax_amount, 30);
-  if (isAdvance) total('Advance Amount', doc.total, 30);
-  else total('Grand Total', doc.total, 30);
+  total('GST Amount', doc.tax_amount, 30);
+  total('Grand Total', doc.total, 30);
   // Final invoice: GST on the full value above, then each advance already invoiced
   if (advances.length) {
     advances.forEach(a => row(30, [
@@ -193,12 +198,7 @@ export function generateBillingPdf(doc, company = {}) {
   row(22);
 
   // ── Detail of taxes
-  if (isAdvance) {
-    row(40, [label('Detail of Taxes'), {
-      c: 1, span: 5, s: 8.5,
-      t: `${doc.project_value ? `Full project value ${plain(doc.project_value)} (before GST). ` : ''}GST is not charged on this advance. GST on the full project value is charged in the final invoice, which deducts this advance.`,
-    }]);
-  } else if (doc.tax_mode !== 'NONE') {
+  if (doc.tax_mode !== 'NONE') {
     // Heading, column names and figures stay on one page
     if (y + 34 + 35 + 26 > BOTTOM) { pdf.addPage([612, PAGE_H]); y = 60; }
     row(34, [label('Detail of Taxes')]);
