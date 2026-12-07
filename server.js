@@ -1864,8 +1864,16 @@ app.post('/api/queries/:id/reply', authenticateToken, requireRole('FIN', 'OWN', 
 });
 
 // File Upload Setup
-const uploadsDir = path.join(__dirname, 'uploads');
+// UPLOAD_DIR should point at persistent storage in production (on Render, the disk
+// mounted at /uploads). Without it, files go to ./uploads inside the container, which
+// is wiped on every deploy.
+const uploadsDir = process.env.UPLOAD_DIR ? path.resolve(process.env.UPLOAD_DIR) : path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+if (!process.env.UPLOAD_DIR && process.env.NODE_ENV === 'production') {
+  logger.warn({ uploadsDir }, 'UPLOAD_DIR is not set: uploaded files are stored inside the container and will be lost on the next deploy.');
+} else {
+  logger.info({ uploadsDir }, 'Uploaded files are stored here');
+}
 
 // Extension is derived from the validated MIME type, never from the client-supplied
 // filename — otherwise a file declared as image/png but named "x.html" would be written
