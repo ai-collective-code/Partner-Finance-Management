@@ -46,7 +46,7 @@ export const NAV_GROUPS = [
   {
     label: 'Review',
     items: [
-      { text: 'Approvals', icon: <FactCheckRounded />, path: '/finance', roles: ['FIN', 'OWN', 'ADM'] },
+      { text: 'Approvals', icon: <FactCheckRounded />, path: '/finance', roles: ['FIN', 'ADM'] },
       { text: 'Tech review', icon: <EngineeringRounded />, path: '/tech-dashboard', roles: ['VRF', 'ADM'] },
       { text: 'Content review', icon: <PaletteRounded />, path: '/content-dashboard', roles: ['VRF', 'ADM'] },
     ],

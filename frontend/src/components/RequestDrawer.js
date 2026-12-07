@@ -57,8 +57,8 @@ export function ActivityList({ logs }) {
 function stageEvents(logs) {
   const out = {};
   for (const l of logs) {
-    const key = l.next === 'VRF' ? 'PND' : l.next;
-    if (['PND', 'OWN', 'FIN', 'DSB'].includes(key)) out[key] = formatRelative(l.ts);
+    const key = ['VRF', 'OWN', 'FIN'].includes(l.next) ? 'PND' : l.next;
+    if (['PND', 'DSB'].includes(key) && !(key === 'PND' && out.PND)) out[key] = formatRelative(l.ts);
   }
   return out;
 }

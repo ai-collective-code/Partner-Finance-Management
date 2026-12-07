@@ -1124,7 +1124,7 @@ const SubmitRequest = () => {
             <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', mt: 1.25, color: !fileHash ? tones.warning.fg : 'text.disabled' }}>
               {!fileHash
                 ? 'Attach or generate an invoice to submit.'
-                : 'Next: owner approval → finance check → payment'}
+                : 'Next: finance review → payment'}
             </Typography>
           </Box>
         </Box>

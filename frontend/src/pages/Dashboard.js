@@ -19,12 +19,11 @@ import { PageHeader, StatCard, StatusChip, PipelineProgress, EmptyState, Code, R
 import { formatINR, formatINRCompact, formatRelative, formatDate } from '../utils/format';
 import { OPEN_STATUSES } from '../utils/status';
 
-const REVIEWER_ROLES = ['FIN', 'OWN', 'ADM'];
+const REVIEWER_ROLES = ['FIN', 'ADM'];
 
 // Which statuses are waiting on *this* person's decision
 const AWAITING_ME = {
-  OWN: ['PND', 'VRF'],
-  FIN: ['OWN', 'FIN'],
+  FIN: ['PND', 'VRF', 'OWN', 'FIN'],
   ADM: ['PND', 'VRF', 'OWN', 'FIN'],
 };
 

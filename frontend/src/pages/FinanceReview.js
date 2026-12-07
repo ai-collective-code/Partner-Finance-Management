@@ -6,9 +6,9 @@ import {
   useMediaQuery, useTheme,
 } from '@mui/material';
 import {
-  AccountBalance, CheckCircle, Cancel, Send, Gavel, Receipt,
+  CheckCircle, Cancel, Receipt,
   CloseRounded, OpenInNewRounded, AddRounded, EditRounded, TaskAltRounded, FolderOpenRounded,
-  InboxRounded, PendingActionsRounded, HourglassTopRounded, PaymentsRounded,
+  InboxRounded, PendingActionsRounded, PaymentsRounded,
 } from '@mui/icons-material';
 
 import { useApi } from '../hooks/useApi';
@@ -47,6 +47,9 @@ const VERIFIER_MAP = {
   yash:    { name: 'Yash',    title: 'Finance Head',        color: '#22c55e' },
   soumana:  { name: 'Soumana',  title: 'Content Head',        color: '#f59e0b' },
 };
+
+// Statuses finance decides on: new requests, plus any left at VRF, OWN or FIN by older flows
+const AWAITING_REVIEW = ['PND', 'VRF', 'OWN', 'FIN'];
 
 const FinanceReview = () => {
   const { user } = useSelector((state) => state.auth);
@@ -89,9 +92,7 @@ const FinanceReview = () => {
   const [comments, setComments] = useState([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
 
-  const isOwner   = user?.role === 'OWN' || user?.role === 'ADM';
   const isFin     = user?.role === 'FIN' || user?.role === 'ADM';
-  const isStrictFin = user?.role === 'FIN';
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -188,9 +189,6 @@ const FinanceReview = () => {
       });
       if (res.ok) {
         const stateLabels = {
-          VRF: 'verified',
-          OWN: 'approved and sent to finance',
-          FIN: 'cleared for payment',
           DSB: 'marked as paid',
           REJ: 'rejected'
         };
@@ -212,11 +210,11 @@ const FinanceReview = () => {
     finally { setActionLoading(false); }
   };
 
-  // 'mine' = waiting on this person; 'PND' also covers legacy VRF requests (both await the owner)
+  // 'mine' = waiting on this person; 'PND' also covers requests left at VRF, OWN or FIN by older flows
   const filtered = requests.filter(r => {
     if (filterStatus === 'all') return true;
     if (filterStatus === 'mine') return actionsFor(r).length > 0;
-    if (filterStatus === 'PND') return r.status === 'PND' || r.status === 'VRF';
+    if (filterStatus === 'PND') return AWAITING_REVIEW.includes(r.status);
     return r.status === filterStatus;
   });
 
@@ -316,20 +314,11 @@ const FinanceReview = () => {
   function actionsFor(req) {
     if (!req) return [];
     const s = req.status;
-    if ((s === 'PND' || s === 'VRF') && isOwner) {
+    if (AWAITING_REVIEW.includes(s) && isFin) {
       return [
         { state: 'REJ', label: 'Reject', variant: 'outlined', color: 'error', icon: <Cancel /> },
-        { state: 'OWN', label: 'Approve', variant: 'contained', color: 'primary', icon: <Gavel /> },
+        { state: 'DSB', label: 'Mark as paid', variant: 'contained', color: 'success', icon: <CheckCircle /> },
       ];
-    }
-    if (s === 'OWN' && isFin) {
-      return [
-        { state: 'REJ', label: 'Reject', variant: 'outlined', color: 'error', icon: <Cancel /> },
-        { state: 'FIN', label: 'Clear for payment', variant: 'contained', color: 'primary', icon: <Send /> },
-      ];
-    }
-    if (s === 'FIN' && isStrictFin) {
-      return [{ state: 'DSB', label: 'Mark as paid', variant: 'contained', color: 'success', icon: <CheckCircle /> }];
     }
     return [];
   }
@@ -337,24 +326,19 @@ const FinanceReview = () => {
   const guidance = (req) => {
     if (!req) return null;
     const s = req.status;
-    if (s === 'PND' && isOwner) return { tone: 'info', text: 'New request. Approve it to send it to finance, or reject it with a reason.' };
-    if (s === 'VRF' && isOwner) return { tone: 'info', text: 'Submitted before the first-line check was removed. Approve it to send it to finance, or reject it.' };
-    if (s === 'OWN' && isFin) return { tone: 'info', text: 'Owner approved. Check the invoice, GST and bank details, then clear it for payment.' };
-    if (s === 'FIN' && isStrictFin) return { tone: 'success', text: 'All approvals are in. Mark it paid once the transfer has gone out.' };
+    if (AWAITING_REVIEW.includes(s) && isFin) return { tone: 'info', text: 'Check the invoice, GST and bank details. Mark it paid once the transfer has gone out, or reject it with a reason.' };
     if (s === 'DSB') return { tone: 'success', text: 'This request has been paid.' };
     if (s === 'REJ') return { tone: 'error', text: 'This request was rejected.' };
     return { tone: 'info', text: 'Nothing for you to do on this one right now.' };
   };
 
   const counts = requests.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
+  const toReview = AWAITING_REVIEW.reduce((n, s) => n + (counts[s] || 0), 0);
   const FILTER_TABS = [
     { key: 'all', label: 'All', count: requests.length },
-    { key: 'PND', label: 'Awaiting owner', count: (counts.PND || 0) },
-    { key: 'OWN', label: 'With finance', count: counts.OWN || 0 },
-    { key: 'FIN', label: 'Ready to pay', count: counts.FIN || 0 },
+    { key: 'PND', label: 'To review', count: toReview },
     { key: 'DSB', label: 'Paid', count: counts.DSB || 0 },
     { key: 'REJ', label: 'Rejected', count: counts.REJ || 0 },
-    ...(counts.VRF ? [{ key: 'VRF', label: 'Verified (legacy)', count: counts.VRF }] : []),
   ];
   const myQueue = requests.filter(r => actionsFor(r).length > 0);
   const actionable = selected ? actionsFor(selected) : [];
@@ -497,13 +481,13 @@ const FinanceReview = () => {
             <StatCard label="Waiting on you" value={myQueue.length} icon={<PendingActionsRounded />} tone="warning" loading={loading}
               hint={myQueue.length ? `${formatINRCompact(myQueue.reduce((s, r) => s + (Number(r.amount) || 0), 0))} to review` : 'All caught up'}
               onClick={() => setFilterStatus('mine')} active={filterStatus === 'mine'} />
-            <StatCard label="Awaiting owner" value={(counts.PND || 0) + (counts.VRF || 0)} icon={<HourglassTopRounded />} tone="violet" loading={loading}
-              onClick={() => setFilterStatus('PND')} active={filterStatus === 'PND'} />
-            <StatCard label="With finance" value={counts.OWN || 0} icon={<AccountBalance />} tone="accent" loading={loading}
-              onClick={() => setFilterStatus('OWN')} active={filterStatus === 'OWN'} />
             <StatCard label="Paid" value={counts.DSB || 0} icon={<PaymentsRounded />} tone="success" loading={loading}
               hint={formatINRCompact(requests.filter(r => r.status === 'DSB').reduce((s, r) => s + (Number(r.amount) || 0), 0)) + ' paid out'}
               onClick={() => setFilterStatus('DSB')} active={filterStatus === 'DSB'} />
+            <StatCard label="Rejected" value={counts.REJ || 0} icon={<Cancel />} tone="danger" loading={loading}
+              onClick={() => setFilterStatus('REJ')} active={filterStatus === 'REJ'} />
+            <StatCard label="All requests" value={requests.length} icon={<InboxRounded />} tone="accent" loading={loading}
+              onClick={() => setFilterStatus('all')} active={filterStatus === 'all'} />
           </Box>
 
           <Paper sx={{ overflow: 'hidden' }}>
@@ -785,7 +769,7 @@ const FinanceReview = () => {
                         <TextField
                           label="Comment" required multiline minRows={2} fullWidth
                           value={comment} onChange={(e) => setComment(e.target.value)}
-                          placeholder="Why you're approving, rejecting or paying — this is logged."
+                          placeholder="Payment reference (UTR) when paying, or the reason when rejecting. This is logged."
                           inputProps={{ maxLength: 500 }}
                         />
                       )}
