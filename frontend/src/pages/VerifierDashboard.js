@@ -16,7 +16,7 @@ import { formatINR, formatRelative, formatDate } from '../utils/format';
 /**
  * Read-only view for a project head (Rup for tech, Soumana for content).
  * Shows only the requests a partner assigned to the signed-in person.
- * Approval starts at the owner now, so there is nothing to action here.
+ * Finance reviews and pays every request, so there is nothing to action here.
  */
 const VerifierDashboard = ({ title, subtitle }) => {
   const { user } = useSelector((state) => state.auth);
@@ -42,8 +42,8 @@ const VerifierDashboard = ({ title, subtitle }) => {
 
   const counts = {
     total: mine.length,
-    owner: mine.filter((r) => r.status === 'PND' || r.status === 'VRF').length,
-    moving: mine.filter((r) => ['OWN', 'FIN', 'DSB'].includes(r.status)).length,
+    waiting: mine.filter((r) => ['PND', 'VRF', 'OWN', 'FIN'].includes(r.status)).length,
+    moving: mine.filter((r) => r.status === 'DSB').length,
     rejected: mine.filter((r) => r.status === 'REJ').length,
   };
 
@@ -52,13 +52,13 @@ const VerifierDashboard = ({ title, subtitle }) => {
       <PageHeader title={title} subtitle={subtitle} />
 
       <Alert severity="info" icon={<VisibilityRounded fontSize="inherit" />} sx={{ mb: 3 }}>
-        You only see requests a partner assigned to you, and this view is read-only. Approval starts with the owner, so there's nothing for you to action here.
+        You only see requests a partner assigned to you, and this view is read-only. Finance reviews and pays every request, so there's nothing for you to action here.
       </Alert>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
         <StatCard label="Assigned to you" value={counts.total} icon={<AssignmentIndRounded />} tone="accent" loading={loading} />
-        <StatCard label="With the owner" value={counts.owner} icon={<PendingActionsRounded />} tone="warning" loading={loading} />
-        <StatCard label="Approved or paid" value={counts.moving} icon={<TaskAltRounded />} tone="success" loading={loading} />
+        <StatCard label="With finance" value={counts.waiting} icon={<PendingActionsRounded />} tone="warning" loading={loading} />
+        <StatCard label="Paid" value={counts.moving} icon={<TaskAltRounded />} tone="success" loading={loading} />
         <StatCard label="Rejected" value={counts.rejected} icon={<CancelRounded />} tone="danger" loading={loading} />
       </Box>
 

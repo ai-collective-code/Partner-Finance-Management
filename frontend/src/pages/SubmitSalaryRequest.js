@@ -513,7 +513,7 @@ const SubmitSalaryRequest = () => {
               {loading ? <CircularProgress size={22} color="inherit" /> : 'Submit for approval'}
             </Button>
             <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', mt: 1.25, color: 'text.disabled' }}>
-              Next: approver sign-off → finance check → payment
+              Next: finance review → payment
             </Typography>
           </Box>
         </Box>

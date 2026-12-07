@@ -219,6 +219,38 @@ const db = {
 };
 
 // Automate creation of database if it doesn't exist
+// Request workflow: finance reviews every request and decides in one step:
+// PND (submitted) -> DSB (paid) or REJ (rejected). The first-line verify and owner
+// approval steps were removed. Requests still sitting at VRF, OWN or FIN from those
+// older flows can be paid or rejected by finance the same way.
+const TRANSITIONS = [
+  ['PND', 'DSB', 'FIN'], // Finance pays
+  ['PND', 'REJ', 'FIN'], // or rejects
+
+  // Legacy statuses from the older flows
+  ['VRF', 'DSB', 'FIN'],
+  ['VRF', 'REJ', 'FIN'],
+  ['OWN', 'DSB', 'FIN'],
+  ['OWN', 'REJ', 'FIN'],
+  ['FIN', 'DSB', 'FIN'],
+  ['FIN', 'REJ', 'FIN'],
+  ['FIN', 'DSB', 'SYSTEM'],
+
+  ['REJ', 'PND', 'FIN'], // Reopen a rejected request
+
+  // Admin overrides
+  ['PND', 'DSB', 'ADM'],
+  ['PND', 'REJ', 'ADM'],
+  ['VRF', 'DSB', 'ADM'],
+  ['VRF', 'REJ', 'ADM'],
+  ['OWN', 'DSB', 'ADM'],
+  ['OWN', 'REJ', 'ADM'],
+  ['FIN', 'DSB', 'ADM'],
+  ['FIN', 'REJ', 'ADM'],
+];
+// Every other row (from the removed steps) is deleted at startup, so the table always matches this list
+const TRANSITION_KEYS = TRANSITIONS.map(t => t.join('|'));
+
 async function ensureDatabaseExists(pgConfig) {
   const adminPool = new Pool({
     host: pgConfig.host,
@@ -443,41 +475,14 @@ async function initPostgres(pgConfig) {
   await pool.query('CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs(actor)');
   await pool.query('CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id)');
 
-  // Remove the 1st-line verify stage (PND -> VRF) from the pipeline going forward.
-  // VRF -> OWN / VRF -> REJ are kept so any request already sitting at VRF from
-  // before this change can still be moved forward instead of getting stuck.
-  await pool.query(`DELETE FROM state_transitions WHERE (from_state, to_state, required_role) IN (
-    ('PND','VRF','VRF'), ('PND','VRF','FIN'), ('PND','VRF','OWN'), ('PND','VRF','ADM'),
-    ('PND','REJ','VRF'), ('REJ','VRF','OWN')
-  )`);
+  // Drop transitions of removed workflow steps (first-line verify, owner approval, approve-then-pay)
+  await pool.query(
+    "DELETE FROM state_transitions WHERE NOT ((from_state || '|' || to_state || '|' || required_role) = ANY($1))",
+    [TRANSITION_KEYS]
+  );
 
   // Seed transitions
-  const transitions = [
-    ['PND', 'OWN', 'OWN'], // Owner validates directly on submission (1st-line verify removed)
-    ['PND', 'REJ', 'FIN'],
-    ['PND', 'REJ', 'OWN'],
-
-    ['VRF', 'OWN', 'OWN'], // Legacy bridge for any pre-existing VRF-status request
-    ['VRF', 'REJ', 'OWN'],
-
-    ['OWN', 'FIN', 'FIN'], // Finance verifies after Owner
-    ['OWN', 'REJ', 'FIN'],
-
-    ['FIN', 'DSB', 'FIN'], // Finance disburses
-    ['FIN', 'DSB', 'SYSTEM'],
-
-    ['REJ', 'PND', 'FIN'],
-
-    // Admin overrides
-    ['PND', 'OWN', 'ADM'],
-    ['VRF', 'OWN', 'ADM'],
-    ['OWN', 'FIN', 'ADM'],
-    ['FIN', 'DSB', 'ADM'],
-    ['PND', 'REJ', 'ADM'],
-    ['VRF', 'REJ', 'ADM'],
-    ['OWN', 'REJ', 'ADM'],
-    ['FIN', 'REJ', 'ADM'],
-  ];
+  const transitions = TRANSITIONS;
 
   for (const t of transitions) {
     await pool.query(
@@ -697,40 +702,13 @@ function initSQLite() {
       sqliteDb.run('CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs(actor)');
       sqliteDb.run('CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id)');
 
-      // Remove the 1st-line verify stage (PND -> VRF) from the pipeline going forward.
-      // VRF -> OWN / VRF -> REJ are kept so any request already sitting at VRF from
-      // before this change can still be moved forward instead of getting stuck.
-      sqliteDb.run(`DELETE FROM state_transitions WHERE (from_state || '|' || to_state || '|' || required_role) IN (
-        'PND|VRF|VRF', 'PND|VRF|FIN', 'PND|VRF|OWN', 'PND|VRF|ADM',
-        'PND|REJ|VRF', 'REJ|VRF|OWN'
-      )`);
+      // Drop transitions of removed workflow steps (first-line verify, owner approval, approve-then-pay)
+      sqliteDb.run(
+        `DELETE FROM state_transitions WHERE (from_state || '|' || to_state || '|' || required_role) NOT IN (${TRANSITION_KEYS.map(() => '?').join(', ')})`,
+        TRANSITION_KEYS
+      );
 
-      const transitions = [
-        ['PND', 'OWN', 'OWN'], // Owner validates directly on submission (1st-line verify removed)
-        ['PND', 'REJ', 'FIN'],
-        ['PND', 'REJ', 'OWN'],
-
-        ['VRF', 'OWN', 'OWN'], // Legacy bridge for any pre-existing VRF-status request
-        ['VRF', 'REJ', 'OWN'],
-
-        ['OWN', 'FIN', 'FIN'], // Finance verifies after Owner
-        ['OWN', 'REJ', 'FIN'],
-
-        ['FIN', 'DSB', 'FIN'], // Finance disburses
-        ['FIN', 'DSB', 'SYSTEM'],
-
-        ['REJ', 'PND', 'FIN'],
-
-        // Admin overrides
-        ['PND', 'OWN', 'ADM'],
-        ['VRF', 'OWN', 'ADM'],
-        ['OWN', 'FIN', 'ADM'],
-        ['FIN', 'DSB', 'ADM'],
-        ['PND', 'REJ', 'ADM'],
-        ['VRF', 'REJ', 'ADM'],
-        ['OWN', 'REJ', 'ADM'],
-        ['FIN', 'REJ', 'ADM'],
-      ];
+      const transitions = TRANSITIONS;
 
       const stmt = sqliteDb.prepare('INSERT OR IGNORE INTO state_transitions (from_state, to_state, required_role) VALUES (?, ?, ?)');
       transitions.forEach(t => stmt.run(t));
@@ -1442,8 +1420,9 @@ app.get('/api/requests', authenticateToken, (req, res, next) => {
   let baseWhere = 'WHERE deleted_at IS NULL';
   let params = [];
 
-  if (req.user.role === 'DEV' || req.user.role === 'EMP' || req.user.role === 'VND') {
-    // Employees & Vendors only see their own
+  if (['DEV', 'EMP', 'VND', 'OWN'].includes(req.user.role)) {
+    // Employees, partners and the owner only see their own. Finance handles every
+    // partner and salary request, so the owner no longer sees them.
     baseWhere += ' AND requester = ?';
     params.push(req.user.id);
   } else if (req.user.role === 'VRF') {
@@ -1451,7 +1430,7 @@ app.get('/api/requests', authenticateToken, (req, res, next) => {
     baseWhere += ' AND LOWER(TRIM(verifier)) = ?';
     params.push((req.user.name || '').trim().toLowerCase());
   }
-  // FIN, OWN, ADM see all requests
+  // FIN and ADM see all requests
   if (status) {
     baseWhere += ' AND status = ?';
     params.push(status);
@@ -1652,9 +1631,9 @@ app.post('/api/action', authenticateToken, actionLimiter, validate(actionSchema)
 
     // Note: the 1st-line verify stage (PND -> VRF) was removed, along with the
     // per-reviewer "verifier isolation" check that used to route a request to
-    // whichever of Rup/Soumana it was assigned to. Requests now go straight from
-    // PND to OWN, and OWN/FIN are each held by exactly one person, so there's no
-    // remaining ambiguity for the state_transitions role check below to resolve.
+    // whichever of Rup/Soumana it was assigned to. The owner step was removed
+    // too: finance reviews each request and either pays it (-> DSB) or rejects
+    // it (-> REJ); the state_transitions role check below enforces that.
 
     // Maker-checker: nobody may approve or pay out their own request.
     // ALLOW_SELF_APPROVAL=true turns this off for single-account local demos only.
@@ -1664,8 +1643,7 @@ app.post('/api/action', authenticateToken, actionLimiter, validate(actionSchema)
     }
 
     // Validate state transition. Every role, ADM included, is limited to the moves listed in
-    // state_transitions (ADM already has its own override rows there), so no one can jump a
-    // request straight from PND to DSB. 'SYSTEM' rows are reserved for automated jobs and are
+    // state_transitions (ADM already has its own override rows there). 'SYSTEM' rows are reserved for automated jobs and are
     // deliberately NOT matched here — otherwise any signed-in user (a partner included) could
     // disburse a request sitting at FIN.
     const prevState = reqRow.status;
@@ -1703,9 +1681,9 @@ app.get('/api/audit', authenticateToken, (req, res, next) => {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
   const offset = (page - 1) * limit;
   const reqId = req.query.reqId;
-  // Only FIN/OWN/ADM see every request's audit trail. Everyone else sees the trail of requests
+  // Only FIN/ADM see every request's audit trail. Everyone else sees the trail of requests
   // they submitted, and a VRF also sees requests assigned to them (mirrors /api/requests scoping).
-  const isRestricted = !['FIN', 'OWN', 'ADM'].includes(req.user.role);
+  const isRestricted = !['FIN', 'ADM'].includes(req.user.role);
 
   if (reqId) {
     // Fetch logs for a specific request, join with users to get actor names
@@ -1921,7 +1899,7 @@ const upload = multer({
 //  - the requester of a request that uses the file can open it;
 //  - a VRF can open the files of requests assigned to them.
 const UPLOAD_NAME_RE = /^invoice_\d+_[0-9a-f]{8}\.(jpg|png|webp|gif|bmp|tiff|heic|heif|pdf)$/;
-const FULL_FILE_ACCESS_ROLES = ['FIN', 'OWN', 'ADM'];
+const FULL_FILE_ACCESS_ROLES = ['FIN', 'ADM'];
 
 app.get('/api/files/:name', authenticateToken, (req, res, next) => {
   const name = req.params.name;

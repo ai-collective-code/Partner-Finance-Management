@@ -6,7 +6,7 @@ import { tokens } from '../theme';
 
 const POINTS = [
   { Icon: ReceiptLongRounded, title: 'One place for every invoice', body: 'Upload or generate an invoice, attach bank details and submit in minutes.' },
-  { Icon: BoltRounded, title: 'Clear approvals', body: 'See exactly where each request is — owner, finance or paid.' },
+  { Icon: BoltRounded, title: 'Clear approvals', body: 'See exactly where each request is — with finance, paid or rejected.' },
   { Icon: ShieldRounded, title: 'Built for trust', body: 'Every decision is signed and logged. Documents stay private.' },
 ];
 
