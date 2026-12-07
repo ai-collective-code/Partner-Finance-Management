@@ -27,14 +27,14 @@ import { tokens } from './theme';
 // Clerk's hosted sign-in, styled to match the app
 const clerkAppearance = {
   variables: {
-    colorPrimary: tokens.accent,
+    colorPrimary: tokens.text,
     colorBackground: tokens.surface,
     colorText: tokens.text,
     colorTextSecondary: tokens.textMuted,
-    colorInputBackground: 'rgba(255,255,255,0.03)',
+    colorInputBackground: 'rgba(237,237,237,0.03)',
     colorInputText: tokens.text,
-    colorNeutral: '#E5E7EB',
-    borderRadius: '10px',
+    colorNeutral: tokens.text,
+    borderRadius: '8px',
     fontFamily: tokens.font,
     fontSize: '14px',
   },
@@ -45,8 +45,8 @@ const clerkAppearance = {
     socialButtonsProviderIcon__apple: { filter: 'invert(1)' },
     cardBox: { width: '100%', boxShadow: 'none', border: `1px solid ${tokens.border}`, borderRadius: '16px' },
     card: { boxShadow: 'none' },
-    headerTitle: { fontSize: '20px', letterSpacing: '-0.02em' },
-    formButtonPrimary: { background: 'linear-gradient(180deg, #6E70F4 0%, #5B5EEA 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)', textTransform: 'none', fontSize: '14px' },
+    headerTitle: { fontSize: '20px', fontWeight: 500, letterSpacing: '-0.01em' },
+    formButtonPrimary: { background: tokens.text, color: tokens.bg, boxShadow: 'none', textTransform: 'none', fontSize: '14px', fontWeight: 500, '&:hover': { background: '#FFFFFF' } },
     footer: { background: 'transparent' },
   },
 };
@@ -71,7 +71,7 @@ function AuthenticatedLayout() {
           sx={{
             position: 'sticky', top: 0, zIndex: 10, height: 56, px: { xs: 1.5, sm: 3 },
             display: 'flex', alignItems: 'center', gap: 1.5,
-            bgcolor: 'rgba(10,12,18,0.72)', backdropFilter: 'saturate(160%) blur(12px)',
+            bgcolor: tokens.bg,
             borderBottom: `1px solid ${tokens.border}`,
           }}
         >
@@ -79,7 +79,7 @@ function AuthenticatedLayout() {
             <MenuRounded />
           </IconButton>
           <Box sx={{ display: { xs: 'flex', md: 'none' } }}><BrandMark size={24} /></Box>
-          <Typography variant="body2" noWrap sx={{ fontWeight: 600, color: 'text.primary', flex: 1 }}>
+          <Typography variant="body2" noWrap sx={{ fontWeight: 500, color: 'text.primary', flex: 1 }}>
             {title}
           </Typography>
           <RoleChip role={user?.role} />
@@ -144,12 +144,12 @@ function LocalAuthWrapper({ children }) {
 function NoAccessScreen() {
   return (
     <AuthLayout>
-      <Box sx={{ width: 48, height: 48, borderRadius: '14px', display: 'grid', placeItems: 'center', mb: 3, bgcolor: 'rgba(239,68,68,0.12)', color: '#F87171', border: '1px solid rgba(239,68,68,0.3)' }}>
-        <BlockRounded />
+      <Box sx={{ width: 40, height: 40, borderRadius: '10px', display: 'grid', placeItems: 'center', mb: 3, bgcolor: tokens.surfaceRaised, color: 'text.secondary', border: `1px solid ${tokens.border}` }}>
+        <BlockRounded sx={{ fontSize: 20 }} />
       </Box>
       <Typography variant="h4" component="h1" sx={{ mb: 1 }}>No access yet</Typography>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 4 }}>
-        You're signed in, but this email isn't set up for AI Collective Finance. Ask an admin to add it, then sign in again.
+        You're signed in, but this email isn't set up for the finance desk. Ask an admin to add it, then sign in again.
       </Typography>
       <SignOutButton>
         <Button variant="outlined" fullWidth size="large">Sign out</Button>

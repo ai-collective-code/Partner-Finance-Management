@@ -14,11 +14,11 @@ import { tokens, tones } from '../theme';
 import { formatDate, localToday } from '../utils/format';
 
 export const MOODS = [
-  { value: 1, label: 'Rough', Icon: SentimentVeryDissatisfiedRounded, color: '#F87171' },
-  { value: 2, label: 'Meh', Icon: SentimentDissatisfiedRounded, color: '#FB923C' },
-  { value: 3, label: 'Okay', Icon: SentimentNeutralRounded, color: '#FBBF24' },
-  { value: 4, label: 'Good', Icon: SentimentSatisfiedRounded, color: '#34D399' },
-  { value: 5, label: 'Great', Icon: SentimentVerySatisfiedRounded, color: '#818CF8' },
+  { value: 1, label: 'Rough', Icon: SentimentVeryDissatisfiedRounded, color: '#E5484D' },
+  { value: 2, label: 'Meh', Icon: SentimentDissatisfiedRounded, color: '#D98A41' },
+  { value: 3, label: 'Okay', Icon: SentimentNeutralRounded, color: '#D9A441' },
+  { value: 4, label: 'Good', Icon: SentimentSatisfiedRounded, color: '#4CC38A' },
+  { value: 5, label: 'Great', Icon: SentimentVerySatisfiedRounded, color: '#F860C0' },
 ];
 
 const FIELDS = [
@@ -137,7 +137,7 @@ const WorksheetForm = () => {
               value={form.productivity} max={5}
               onChange={(_, v) => v && setForm((prev) => ({ ...prev, productivity: v }))}
               icon={<BoltRounded fontSize="inherit" />} emptyIcon={<BoltRounded fontSize="inherit" />}
-              sx={{ '& .MuiRating-iconFilled': { color: tokens.accentSoft }, '& .MuiRating-iconEmpty': { color: 'rgba(255,255,255,0.14)' } }}
+              sx={{ '& .MuiRating-iconFilled': { color: tokens.text }, '& .MuiRating-iconEmpty': { color: 'rgba(237,237,237,0.14)' } }}
             />
           </Box>
 

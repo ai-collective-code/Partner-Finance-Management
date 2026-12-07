@@ -8,7 +8,7 @@ import {
 import {
   CheckCircle, Cancel, Receipt,
   CloseRounded, OpenInNewRounded, AddRounded, EditRounded, TaskAltRounded, FolderOpenRounded,
-  InboxRounded, PendingActionsRounded, PaymentsRounded,
+  InboxRounded, PaymentsRounded,
 } from '@mui/icons-material';
 
 import { useApi } from '../hooks/useApi';
@@ -478,7 +478,7 @@ const FinanceReview = () => {
         <>
           {/* Stats */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
-            <StatCard label="Waiting on you" value={myQueue.length} icon={<PendingActionsRounded />} tone="warning" loading={loading}
+            <StatCard label="Waiting on you" value={myQueue.length} attention={myQueue.length > 0} loading={loading}
               hint={myQueue.length ? `${formatINRCompact(myQueue.reduce((s, r) => s + (Number(r.amount) || 0), 0))} to review` : 'All caught up'}
               onClick={() => setFilterStatus('mine')} active={filterStatus === 'mine'} />
             <StatCard label="Paid" value={counts.DSB || 0} icon={<PaymentsRounded />} tone="success" loading={loading}
@@ -519,7 +519,7 @@ const FinanceReview = () => {
                 rows={filtered} loading={loading} onSelect={openReview}
                 renderAside={(req) => (
                   <Box sx={{ textAlign: 'right' }}>
-                    <Typography variant="body2" sx={{ fontWeight: 650, fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>{formatINR(req.amount)}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500, fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>{formatINR(req.amount)}</Typography>
                     {actionsFor(req).length > 0 && <Typography variant="caption" sx={{ color: '#FBBF24', fontWeight: 600 }}>Review</Typography>}
                   </Box>
                 )}
@@ -614,7 +614,7 @@ const FinanceReview = () => {
                     <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
                       <Box>
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>{isSalary ? 'Net payable' : 'Total payable'}</Typography>
-                        <Typography sx={{ fontSize: 32, fontWeight: 650, letterSpacing: '-0.03em', lineHeight: 1.15, fontFeatureSettings: '"tnum"' }}>
+                        <Typography sx={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.15, fontFeatureSettings: '"tnum"' }}>
                           {formatINR(meta?.totalAmount || meta?.netAmount || selected.amount)}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'text.disabled' }}>Submitted {formatDateTime(selected.ts)}</Typography>
@@ -716,7 +716,7 @@ const FinanceReview = () => {
                             <Divider sx={{ my: 0.5 }} />
                             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                               <Typography variant="body2" sx={{ fontWeight: 600 }}>Total</Typography>
-                              <Typography variant="body2" sx={{ fontWeight: 650, fontFeatureSettings: '"tnum"' }}>{formatINR(meta.totalAmount || meta.netAmount || selected.amount)}</Typography>
+                              <Typography variant="body2" sx={{ fontWeight: 500, fontFeatureSettings: '"tnum"' }}>{formatINR(meta.totalAmount || meta.netAmount || selected.amount)}</Typography>
                             </Box>
                           </Box>
                         </Box>

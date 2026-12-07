@@ -5,12 +5,12 @@ import {
   CircularProgress, Tooltip, Menu, InputAdornment, Skeleton, Checkbox, Autocomplete,
 } from '@mui/material';
 import {
-  AddRounded, DeleteOutlineRounded, PictureAsPdfRounded, ReceiptLongRounded, SwapHorizRounded, MoreVertRounded, AutoAwesome,
+  AddRounded, DeleteOutlineRounded, PictureAsPdfRounded, ReceiptLongRounded, SwapHorizRounded, MoreVertRounded,
 } from '@mui/icons-material';
 import { useApi } from '../hooks/useApi';
 import { downloadBillingPdf, formatINR } from '../utils/generateBillingPdf';
-import { PageHeader, SectionCard, ToneChip, EmptyState, Code } from '../components/ui';
-import { tokens, tones } from '../theme';
+import { PageHeader, SectionCard, ToneChip, EmptyState, Code, PaperSlip, SLIP_RULE } from '../components/ui';
+import { tokens } from '../theme';
 import { formatDate } from '../utils/format';
 
 // Today's date as YYYY-MM-DD in the user's local time zone
@@ -732,36 +732,33 @@ export default function Billing() {
 
           {/* ── Summary (sticky on desktop) */}
           <Box sx={{ position: { lg: 'sticky' }, top: { lg: 80 }, display: 'grid', gap: 2 }}>
-            <Paper sx={{ p: 2.75, overflow: 'hidden', position: 'relative' }}>
-              <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(400px 180px at 100% 0%, rgba(99,102,241,0.16), transparent 70%)', pointerEvents: 'none' }} />
-              <Box sx={{ position: 'relative' }}>
+            <PaperSlip>
+              <Box>
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>{headline.label}</Typography>
-                <Typography sx={{ fontSize: 34, fontWeight: 650, letterSpacing: '-0.035em', lineHeight: 1.15, mt: 0.25, fontFeatureSettings: '"tnum"' }}>
+                <Typography sx={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.15, mt: 0.5, fontFeatureSettings: '"tnum"' }}>
                   {money(headline.value)}
                 </Typography>
-                <Box sx={{ display: 'grid', gap: 0.75, mt: 2, pt: 2, borderTop: `1px solid ${tokens.border}` }}>
+                <Box sx={{ display: 'grid', gap: 1, mt: 2, pt: 2, borderTop: `1px solid ${SLIP_RULE}` }}>
                   {summaryRows.map(([k, v]) => (
                     <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                       <Typography variant="body2" sx={{ color: 'text.secondary' }}>{k}</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 520, fontFeatureSettings: '"tnum"', color: typeof v === 'string' ? 'text.disabled' : undefined }}>
+                      <Typography variant="body2" sx={{ fontWeight: 500, fontFeatureSettings: '"tnum"', color: typeof v === 'string' ? 'text.secondary' : undefined }}>
                         {typeof v === 'string' ? v : v < 0 ? `− ${money(-v)}` : money(v)}
                       </Typography>
                     </Box>
                   ))}
                 </Box>
-                <Box sx={{ display: 'grid', gap: 1, mt: 2, pt: 2, borderTop: `1px solid ${tokens.border}` }}>
+                <Box sx={{ display: 'grid', gap: 1, mt: 2, pt: 2, borderTop: `1px solid ${SLIP_RULE}` }}>
                   {[['Number', nextNumber], ['AiC code', aicCode]].map(([k, v]) => (
                     <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-                      <Typography variant="caption" sx={{ color: 'text.disabled', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <AutoAwesome sx={{ fontSize: 13, color: tones.violet.fg }} /> {k}
-                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{k}</Typography>
                       {v ? <Code sx={{ textAlign: 'right', wordBreak: 'break-all' }}>{v}</Code>
-                        : <Typography variant="caption" sx={{ color: 'text.disabled' }}>{k === 'AiC code' ? 'Pick a project' : '…'}</Typography>}
+                        : <Typography variant="caption" sx={{ color: 'text.secondary' }}>{k === 'AiC code' ? 'Pick a project' : '…'}</Typography>}
                     </Box>
                   ))}
                 </Box>
               </Box>
-            </Paper>
+            </PaperSlip>
 
             <Box>
               <Button type="submit" variant="contained" size="large" fullWidth disabled={saving}

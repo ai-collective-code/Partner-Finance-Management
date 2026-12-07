@@ -34,7 +34,7 @@ function Bubble({ author, time, children, mine, tone }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start' }}>
       <Typography variant="caption" sx={{ color: 'text.disabled', mb: 0.5, px: 0.5 }}>
-        <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}>{author}</Box>
+        <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}>{author}</Box>
         {time && <> · {time}</>}
       </Typography>
       <Box
@@ -42,8 +42,8 @@ function Bubble({ author, time, children, mine, tone }) {
           maxWidth: { xs: '92%', sm: '80%' }, px: 1.75, py: 1.25, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
           fontSize: 14, lineHeight: 1.55,
           borderRadius: mine ? '14px 4px 14px 14px' : '4px 14px 14px 14px',
-          bgcolor: tone === 'success' ? tones.success.bg : mine ? 'rgba(99,102,241,0.16)' : 'rgba(255,255,255,0.045)',
-          border: `1px solid ${tone === 'success' ? tones.success.border : mine ? 'rgba(99,102,241,0.3)' : tokens.border}`,
+          bgcolor: tone === 'success' ? tones.success.bg : mine ? tokens.surfaceRaised : 'rgba(237,237,237,0.03)',
+          border: `1px solid ${tone === 'success' ? tones.success.border : mine ? tokens.borderStrong : tokens.border}`,
         }}
       >
         {children}
@@ -256,21 +256,21 @@ function ManagerView({ user, apiFetch }) {
                 sx={{
                   width: '100%', display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, border: 0, borderRadius: '10px', textAlign: 'left',
                   font: 'inherit', color: 'inherit', cursor: 'pointer',
-                  bgcolor: active ? 'rgba(99,102,241,0.14)' : 'transparent',
-                  '&:hover': { bgcolor: active ? 'rgba(99,102,241,0.18)' : 'rgba(255,255,255,0.04)' },
+                  bgcolor: active ? tokens.surfaceRaised : 'transparent',
+                  '&:hover': { bgcolor: active ? tokens.surfaceRaised : 'rgba(237,237,237,0.04)' },
                   '&:focus-visible': { outline: 'none', boxShadow: tokens.focusRing },
                 }}
               >
-                <Avatar sx={{ width: 34, height: 34, fontSize: 12, bgcolor: avatarColor(s.id), color: '#fff' }}>{shortId(s.id).slice(0, 2).toUpperCase()}</Avatar>
+                <Avatar sx={{ width: 34, height: 34, fontSize: 12, bgcolor: avatarColor(s.id), color: 'text.secondary' }}>{shortId(s.id).slice(0, 2).toUpperCase()}</Avatar>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                    <Typography variant="body2" noWrap sx={{ fontWeight: s.open ? 650 : 520, flex: 1 }}>Employee {shortId(s.id)}</Typography>
+                    <Typography variant="body2" noWrap sx={{ fontWeight: s.open ? 500 : 400, flex: 1 }}>Employee {shortId(s.id)}</Typography>
                     <Typography variant="caption" sx={{ color: 'text.disabled', flexShrink: 0 }}>{formatRelative(s.last)}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Typography variant="caption" noWrap sx={{ color: s.open ? 'text.secondary' : 'text.disabled', flex: 1 }}>{s.lastSubject}</Typography>
                     {s.open > 0 && (
-                      <Box sx={{ minWidth: 18, height: 18, px: 0.5, borderRadius: 99, bgcolor: tokens.accent, color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                      <Box sx={{ minWidth: 18, height: 18, px: 0.5, borderRadius: '4px', bgcolor: tokens.accent, color: tokens.accentInk, fontFamily: tokens.mono, fontSize: 11, fontWeight: 500, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                         {s.open}
                       </Box>
                     )}

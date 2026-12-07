@@ -81,7 +81,7 @@ function ProjectDrawer({ project, onClose }) {
 
           <Paper sx={{ p: 2.25, mb: 2 }}>
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>{s.profit < 0 ? 'Loss on this project' : 'Profit on this project'}</Typography>
-            <Typography sx={{ fontSize: 30, fontWeight: 650, letterSpacing: '-0.03em', color: tones[profitTone(s.profit)].fg, fontFeatureSettings: '"tnum"' }}>
+            <Typography sx={{ fontSize: 30, fontWeight: 500, letterSpacing: '-0.01em', color: tones[profitTone(s.profit)].fg, fontFeatureSettings: '"tnum"' }}>
               {signed(s.profit)}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
