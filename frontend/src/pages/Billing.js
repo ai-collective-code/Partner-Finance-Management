@@ -29,13 +29,13 @@ const TAG_RE = /^[A-Z][A-Z0-9]{1,5}$/;
 const CLIENT_RE = /^[A-Z]{2,5}$/;
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-// GST is always 18%: one IGST for other states, or 9% CGST + 9% SGST in our own state
+// GST is chosen by hand on every document: not required, 18% IGST, or 9% CGST + 9% SGST
 const GST_RATE = 18;
 const GST_OPTIONS = [
-  { mode: 'IGST', label: `${GST_RATE}% (IGST)` },
-  { mode: 'CGST_SGST', label: `${GST_RATE / 2}% + ${GST_RATE / 2}% (CGST + SGST)` },
+  { mode: 'NONE', label: 'No GST', help: 'GST is not charged on this document.' },
+  { mode: 'IGST', label: `IGST ${GST_RATE}%`, help: `${GST_RATE}% IGST is added to the subtotal.` },
+  { mode: 'CGST_SGST', label: `CGST ${GST_RATE / 2}% + SGST ${GST_RATE / 2}%`, help: `${GST_RATE / 2}% CGST and ${GST_RATE / 2}% SGST are added to the subtotal.` },
 ];
-const gstLabel = (mode) => GST_OPTIONS.find(o => o.mode === mode)?.label || '';
 
 const emptyClient = () => ({ name: '', address: '', gstin: '', state: '', email: '', phone: '' });
 const isBlank = (o) => Object.values(o).every(v => !String(v).trim());
@@ -79,7 +79,8 @@ export default function Billing() {
 
   const [client, setClient] = useState(emptyClient());
   const [items, setItems] = useState([emptyItem()]);
-  const [taxMode, setTaxMode] = useState('AUTO'); // AUTO follows the client's state until one is picked by hand
+  const [taxMode, setTaxMode] = useState(''); // NONE, IGST or CGST_SGST; empty until chosen
+  const [gstMissing, setGstMissing] = useState(false); // tried to create without choosing GST
   const [notes, setNotes] = useState('');
   const [refs, setRefs] = useState(emptyRefs()); // Ref No, Ref Date, Purchase Order No., Payment Term
   const [stage, setStage] = useState('FULL');
@@ -240,10 +241,7 @@ export default function Billing() {
     return () => { cancelled = true; };
   }, [advanceProject, docs]); // eslint-disable-line
 
-  const companyState = (config?.company?.state || '').trim().toLowerCase();
-  const stateTaxMode = client.state.trim() && client.state.trim().toLowerCase() !== companyState ? 'IGST' : 'CGST_SGST';
-  const gstMode = taxMode === 'AUTO' ? stateTaxMode : taxMode;
-  const effectiveTaxMode = invStage === 'ADVANCE' ? 'NONE' : gstMode; // an advance carries no GST
+  const effectiveTaxMode = invStage === 'ADVANCE' ? 'NONE' : taxMode; // an advance carries no GST
 
   const totals = useMemo(() => {
     const subtotal = round2(items.reduce((s, it) => s + round2((Number(it.qty) || 0) * (Number(it.rate) || 0)), 0));
@@ -251,7 +249,7 @@ export default function Billing() {
     const isAdvance = invStage === 'ADVANCE';
     const part = Number(advancePart.value) || 0;
     const advanceNow = isAdvance ? round2(advancePart.by === 'pct' ? subtotal * part / 100 : part) : 0;
-    const rate = effectiveTaxMode === 'NONE' ? 0 : GST_RATE;
+    const rate = effectiveTaxMode === 'IGST' || effectiveTaxMode === 'CGST_SGST' ? GST_RATE : 0;
     const tax = round2(subtotal * rate / 100);
     const total = isAdvance ? advanceNow : round2(subtotal + tax);
     const billed = round2(advances.reduce((s, a) => s + Number(a.total || 0), 0)); // open advances so far
@@ -276,11 +274,9 @@ export default function Billing() {
   const historyReceived = round2(liveInvoices.filter(d => d.status === 'Paid').reduce((t, d) => t + payable(d), 0));
   const fullyBilled = liveInvoices.filter(d => d.billing_stage !== 'ADVANCE').map(d => d.doc_number);
 
-  // Say where the GST choice came from, and flag one that doesn't fit the client's state
-  const gstMismatch = invStage !== 'ADVANCE' && !!client.state.trim() && gstMode !== stateTaxMode;
-  const gstHelp = invStage === 'ADVANCE' ? 'Charged in the final invoice'
-    : gstMismatch ? `Client's state is ${client.state.trim()}, which normally takes ${gstLabel(stateTaxMode)}`
-    : taxMode === 'AUTO' ? (client.state.trim() ? "Chosen from the client's state" : "Enter the client's state to choose this automatically") : ' ';
+  const gstHelp = invStage === 'ADVANCE' ? 'No GST on an advance. GST on the full project value is charged in the final invoice.'
+    : gstMissing && !taxMode ? 'Choose whether GST is charged, and which kind, before creating the document.'
+    : GST_OPTIONS.find(o => o.mode === taxMode)?.help || 'Choose whether GST is charged, and which kind.';
 
   const aicCode = projectMode === 'existing' ? (selectedProject?.code || '') : newCodePreview;
 
@@ -297,7 +293,8 @@ export default function Billing() {
     setItems([emptyItem()]);
     setNotes('');
     setRefs(emptyRefs());
-    setTaxMode('AUTO');
+    setTaxMode('');
+    setGstMissing(false);
   };
 
   const handleSubmit = async (e) => {
@@ -312,6 +309,11 @@ export default function Billing() {
     const cleanItems = items.filter(it => it.description.trim() || Number(it.rate));
     if (!cleanItems.length) { setResult({ type: 'error', msg: 'Add at least one item with a description and rate.' }); return; }
     if (cleanItems.some(it => !it.description.trim())) { setResult({ type: 'error', msg: 'Every item needs a description.' }); return; }
+    if (!effectiveTaxMode) {
+      setGstMissing(true);
+      setResult({ type: 'error', msg: 'Choose GST: No GST, IGST, or CGST + SGST.' });
+      return;
+    }
     if (invStage === 'ADVANCE' && (totals.advanceNow <= 0 || totals.advanceNow > totals.subtotal)) {
       setResult({ type: 'error', msg: `The advance must be more than 0 and not more than the full project value (${money(totals.subtotal)}).` });
       return;
@@ -388,7 +390,8 @@ export default function Billing() {
   const taxLines = [
     ...(effectiveTaxMode === 'CGST_SGST' ? [[`CGST @ ${totals.rate / 2}%`, round2(totals.tax / 2)], [`SGST @ ${totals.rate / 2}%`, round2(totals.tax - round2(totals.tax / 2))]] : []),
     ...(effectiveTaxMode === 'IGST' ? [[`IGST @ ${totals.rate}%`, totals.tax]] : []),
-    ...(effectiveTaxMode === 'NONE' ? [['GST', invStage === 'ADVANCE' ? 'In final invoice' : 0]] : []),
+    ...(effectiveTaxMode === 'NONE' ? [['GST', invStage === 'ADVANCE' ? 'In final invoice' : 'Not charged']] : []),
+    ...(!effectiveTaxMode ? [['GST', 'Not chosen yet']] : []),
   ];
   // Summary rows; strings are shown as-is
   const summaryRows = invStage === 'ADVANCE' ? [
@@ -421,7 +424,7 @@ export default function Billing() {
     <Box sx={{ pb: 6 }}>
       <PageHeader
         title="Invoices & estimates"
-        subtitle="Fill in the essentials. The document number, AiC code, GST split and totals are worked out for you."
+        subtitle="Fill in the essentials and choose the GST. The document number, AiC code and totals are worked out for you."
         actions={
           <ToggleButtonGroup size="small" exclusive value={tab} onChange={(_, v) => v && setTab(v)} aria-label="View">
             <ToggleButton value="create"><AddRounded sx={{ fontSize: 18, mr: 0.75 }} />Create</ToggleButton>
@@ -588,7 +591,7 @@ export default function Billing() {
             )}
 
             {/* ── 3. Client */}
-            <SectionCard step={3} complete={!!client.name.trim()} title="Client" description="Who the document is addressed to. The client's state decides CGST + SGST or IGST.">
+            <SectionCard step={3} complete={!!client.name.trim()} title="Client" description="Who the document is addressed to.">
               <Grid container spacing={2}>
                 <Grid item xs={12}>
                   <TextField fullWidth label="Client or company name" required value={client.name} onChange={e => setClient({ ...client, name: e.target.value })} />
@@ -602,7 +605,7 @@ export default function Billing() {
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <TextField fullWidth label="State" placeholder={config?.company?.state || ''} value={client.state} onChange={e => setClient({ ...client, state: e.target.value })}
-                    helperText={client.state.trim() ? (effectiveTaxMode === 'IGST' ? 'Other state: IGST applies' : 'Same state: CGST + SGST') : ' '} />
+                    helperText="Printed as the place of supply" />
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <TextField fullWidth label="Email" type="email" value={client.email} onChange={e => setClient({ ...client, email: e.target.value })} />
@@ -708,13 +711,22 @@ export default function Billing() {
                       InputProps={{ startAdornment: <InputAdornment position="start">₹</InputAdornment> }} />
                   </>
                 )}
-                <TextField select fullWidth label="GST" value={gstMode} onChange={e => setTaxMode(e.target.value)} disabled={invStage === 'ADVANCE'}
-                  error={gstMismatch} helperText={gstHelp} sx={{ gridColumn: '1 / -1' }}>
-                  {GST_OPTIONS.map(o => <MenuItem key={o.mode} value={o.mode}>{o.label}</MenuItem>)}
-                </TextField>
                 <TextField fullWidth label="Notes or terms" multiline minRows={2} placeholder="50% advance, balance on delivery"
                   value={notes} onChange={e => setNotes(e.target.value)} sx={{ gridColumn: '1 / -1' }} helperText="Optional. Printed on the document." />
               </Box>
+            </SectionCard>
+
+            {/* ── 6. GST, chosen by hand every time */}
+            <SectionCard step={6} complete={!!effectiveTaxMode} title="GST" description="Is GST charged on this document, and is it IGST or CGST + SGST?">
+              <ToggleButtonGroup exclusive value={effectiveTaxMode || null} aria-label="GST" disabled={invStage === 'ADVANCE'}
+                onChange={(_, v) => { if (v) { setTaxMode(v); setGstMissing(false); } }}
+                sx={{ flexWrap: 'wrap', ...(gstMissing && !effectiveTaxMode ? { '& .MuiToggleButton-root': { borderColor: 'error.main' } } : {}) }}>
+                {GST_OPTIONS.map(o => <ToggleButton key={o.mode} value={o.mode} sx={{ whiteSpace: 'nowrap' }}>{o.label}</ToggleButton>)}
+              </ToggleButtonGroup>
+              <Typography variant="caption" component="div" role={gstMissing && !effectiveTaxMode ? 'alert' : undefined}
+                sx={{ mt: 1, color: gstMissing && !effectiveTaxMode ? 'error.main' : 'text.secondary' }}>
+                {gstHelp}
+              </Typography>
             </SectionCard>
           </Box>
 

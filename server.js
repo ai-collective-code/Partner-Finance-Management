@@ -2539,7 +2539,8 @@ const billingDocSchema = z.object({
     phone: z.string().max(30).optional(),
   }),
   items: z.array(billingItemSchema).min(1, 'Add at least one item').max(50),
-  taxMode: z.enum(['CGST_SGST', 'IGST', 'NONE']),
+  // Chosen by hand on every document; nothing is inferred from the client's state
+  taxMode: z.enum(['CGST_SGST', 'IGST', 'NONE'], { message: 'Choose GST: No GST, IGST, or CGST + SGST' }),
   taxRate: z.coerce.number().refine(r => BILLING_TAX_RATES.includes(r), 'GST rate must be 0, 5, 12, 18 or 28'),
   notes: z.string().max(2000).optional(),
   // Printed on the company invoice layout: our estimate/quotation, the client's PO, payment term
