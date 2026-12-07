@@ -135,7 +135,7 @@ export default function RequestDrawer({ request, onClose }) {
             <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2 }}>
               <Box>
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>Amount</Typography>
-                <Typography sx={{ fontSize: 30, fontWeight: 650, letterSpacing: '-0.03em', lineHeight: 1.15, fontFeatureSettings: '"tnum"' }}>
+                <Typography sx={{ fontSize: 30, fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.15, fontFeatureSettings: '"tnum"' }}>
                   {formatINR(request.amount)}
                 </Typography>
               </Box>
@@ -196,7 +196,7 @@ export default function RequestDrawer({ request, onClose }) {
                   <Divider sx={{ my: 0.5 }} />
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>Total</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 650, fontFeatureSettings: '"tnum"' }}>{formatINR(meta.totalAmount || meta.netAmount || request.amount)}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500, fontFeatureSettings: '"tnum"' }}>{formatINR(meta.totalAmount || meta.netAmount || request.amount)}</Typography>
                   </Box>
                 </Box>
               </Box>

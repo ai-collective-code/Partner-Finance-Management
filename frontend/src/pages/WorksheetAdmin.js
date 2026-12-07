@@ -207,7 +207,7 @@ const WorksheetAdmin = () => {
                         <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                           <Box sx={{ display: 'flex', gap: '2px' }} aria-label={`${s.productivity} of 5`}>
                             {[1, 2, 3, 4, 5].map((i) => (
-                              <Box key={i} sx={{ width: 14, height: 6, borderRadius: 1, bgcolor: i <= Number(s.productivity) ? tokens.accentSoft : 'rgba(255,255,255,0.08)' }} />
+                              <Box key={i} sx={{ width: 14, height: 6, borderRadius: 1, bgcolor: i <= Number(s.productivity) ? tokens.text : 'rgba(237,237,237,0.08)' }} />
                             ))}
                           </Box>
                         </TableCell>

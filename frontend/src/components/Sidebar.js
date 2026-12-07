@@ -24,10 +24,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { useClerk } from '@clerk/clerk-react';
 import { logout } from '../store/authSlice';
-import { BrandMark, RoleChip, avatarColor } from './ui';
+import { BrandMark, RoleChip, SignatureSquare, avatarColor } from './ui';
 import { initials } from '../utils/format';
 import { roleMeta } from '../utils/status';
-import { tokens } from '../theme';
+import { tokens, transition } from '../theme';
 
 export const DRAWER_WIDTH = 256;
 
@@ -144,11 +144,11 @@ function UserCard() {
         onClick={(e) => setAnchor(e.currentTarget)}
         aria-haspopup="menu"
         aria-label="Account menu"
-        sx={{ px: 1.25, py: 1, gap: 1.25, border: `1px solid ${tokens.border}`, bgcolor: 'rgba(255,255,255,0.02)', '&:hover': { bgcolor: 'rgba(255,255,255,0.05)' } }}
+        sx={{ px: 1, py: 1, gap: 1.25, borderRadius: '8px', '&:hover': { bgcolor: 'rgba(237,237,237,0.04)' } }}
       >
-        <Avatar sx={{ width: 32, height: 32, bgcolor: avatarColor(name), color: '#fff', fontSize: 13 }}>{initials(name)}</Avatar>
+        <Avatar sx={{ width: 32, height: 32, bgcolor: avatarColor(name), color: 'text.secondary', fontSize: 12, fontWeight: 500 }}>{initials(name)}</Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="body2" noWrap sx={{ fontWeight: 600, lineHeight: 1.25 }}>{name}</Typography>
+          <Typography variant="body2" noWrap sx={{ fontWeight: 500, lineHeight: 1.25 }}>{name}</Typography>
           <Typography variant="caption" noWrap sx={{ color: 'text.secondary', display: 'block', lineHeight: 1.3 }}>
             {user?.email || roleMeta(user?.role).label}
           </Typography>
@@ -164,7 +164,7 @@ function UserCard() {
         PaperProps={{ sx: { width: 232, mt: -1 } }}
       >
         <Box sx={{ px: 1.5, pt: 1, pb: 1.5 }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>{name}</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>{name}</Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }} noWrap>{user?.email || user?.id}</Typography>
           <RoleChip role={user?.role} />
         </Box>
@@ -192,24 +192,24 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle }) => {
   const drawerContent = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Brand */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.25, pt: 2.5, pb: 2 }}>
-        <BrandMark size={30} />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 650, letterSpacing: '-0.02em', fontSize: 15, lineHeight: 1.2 }}>AI Collective</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', lineHeight: 1.2 }}>Finance</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2.5, pt: 3, pb: 3 }}>
+        <BrandMark size={24} />
+        <Box sx={{ minWidth: 0, pl: 1.5, borderLeft: `1px solid ${tokens.border}` }}>
+          <Typography sx={{ fontWeight: 500, fontSize: 14, lineHeight: 1.25 }}>Finance desk</Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary', lineHeight: 1.25, display: 'block' }}>AI Collective</Typography>
         </Box>
       </Box>
 
       {/* Navigation */}
       <Box component="nav" aria-label="Main" sx={{ flex: 1, overflowY: 'auto', px: 1.5, pb: 2 }}>
         {groups.map((group, gi) => (
-          <Box key={group.label || gi} sx={{ mt: gi === 0 ? 0.5 : 2.25 }}>
+          <Box key={group.label || gi} sx={{ mt: gi === 0 ? 0 : 3 }}>
             {group.label && (
-              <Typography variant="overline" sx={{ px: 1.25, color: 'text.disabled', display: 'block', mb: 0.5, fontSize: 10.5 }}>
+              <Typography sx={{ px: 1.25, color: 'text.disabled', display: 'block', mb: 1, fontSize: 12, fontWeight: 500, lineHeight: 1.5 }}>
                 {group.label}
               </Typography>
             )}
-            <List disablePadding sx={{ display: 'grid', gap: 0.25 }}>
+            <List disablePadding sx={{ display: 'grid', gap: 0.5 }}>
               {group.items.map((item) => {
                 const active = location.pathname === item.path;
                 return (
@@ -219,18 +219,17 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle }) => {
                     onClick={() => go(item.path)}
                     aria-current={active ? 'page' : undefined}
                     sx={{
-                      py: 0.85, px: 1.25, position: 'relative',
+                      minHeight: 36, py: 0, px: 1.25, borderRadius: '8px',
                       color: active ? 'text.primary' : 'text.secondary',
-                      '&.Mui-selected': { bgcolor: 'rgba(255,255,255,0.06)' },
-                      '&.Mui-selected:hover': { bgcolor: 'rgba(255,255,255,0.08)' },
-                      '&:hover': { color: 'text.primary', bgcolor: 'rgba(255,255,255,0.04)' },
-                      '&.Mui-selected::before': {
-                        content: '""', position: 'absolute', left: -12, top: 8, bottom: 8, width: 3, borderRadius: '0 3px 3px 0', bgcolor: tokens.accentSoft,
-                      },
+                      transition: transition(['background-color', 'color']),
+                      '&.Mui-selected': { bgcolor: tokens.surfaceRaised, boxShadow: 'inset 0 1px 0 rgba(237,237,237,0.06)' },
+                      '&.Mui-selected:hover': { bgcolor: tokens.surfaceRaised },
+                      '&:hover': { color: 'text.primary', bgcolor: 'rgba(237,237,237,0.04)' },
                     }}
                   >
-                    <ListItemIcon sx={{ minWidth: 32, color: active ? tokens.accentSoft : 'inherit', '& svg': { fontSize: 19 } }}>{item.icon}</ListItemIcon>
-                    <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: 13.5, fontWeight: active ? 600 : 500, letterSpacing: '-0.005em' }} />
+                    <ListItemIcon sx={{ minWidth: 28, color: 'inherit', '& svg': { fontSize: 18 } }}>{item.icon}</ListItemIcon>
+                    <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: 14, fontWeight: active ? 500 : 400 }} />
+                    {active && <SignatureSquare />}
                   </ListItemButton>
                 );
               })}
@@ -240,12 +239,12 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle }) => {
       </Box>
 
       {/* Footer */}
-      <Box sx={{ p: 1.5, borderTop: `1px solid ${tokens.border}`, display: 'grid', gap: 1 }}>
+      <Box sx={{ p: 1.5, borderTop: `1px solid ${tokens.border}`, display: 'grid', gap: 0.5 }}>
         {HUB_URL && (
           <Tooltip title="Open the AI Collective Hub" placement="right">
-            <ListItemButton component="a" href={HUB_URL} sx={{ py: 0.6, px: 1.25, color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
-              <ListItemText primary="Back to Hub" primaryTypographyProps={{ fontSize: 13, fontWeight: 500 }} />
-              <ArrowOutwardRounded sx={{ fontSize: 15, opacity: 0.7 }} />
+            <ListItemButton component="a" href={HUB_URL} sx={{ minHeight: 32, py: 0, px: 1.25, borderRadius: '8px', color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
+              <ListItemText primary="Back to Hub" primaryTypographyProps={{ fontSize: 13, fontWeight: 400 }} />
+              <ArrowOutwardRounded sx={{ fontSize: 16 }} />
             </ListItemButton>
           </Tooltip>
         )}
@@ -254,7 +253,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle }) => {
     </Box>
   );
 
-  const paperSx = { boxSizing: 'border-box', width: DRAWER_WIDTH, bgcolor: tokens.surface, borderRight: `1px solid ${tokens.border}` };
+  const paperSx = { boxSizing: 'border-box', width: DRAWER_WIDTH, bgcolor: tokens.bgDeep, borderRight: `1px solid ${tokens.border}` };
 
   return (
     <Box sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>

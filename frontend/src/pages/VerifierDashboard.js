@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 import { useApi } from '../hooks/useApi';
 import RequestDrawer from '../components/RequestDrawer';
 import { PageHeader, StatCard, StatusChip, PipelineProgress, EmptyState, Code } from '../components/ui';
+import { transition } from '../theme';
 import { formatINR, formatRelative, formatDate } from '../utils/format';
 
 /**
@@ -98,7 +99,7 @@ const VerifierDashboard = ({ title, subtitle }) => {
                     </Tooltip>
                   </TableCell>
                   <TableCell padding="checkbox">
-                    <IconButton size="small" className="row-chevron" aria-label={`View ${row.id}`} onClick={(e) => { e.stopPropagation(); setSelected(row); }} sx={{ opacity: 0.5, transition: 'all .15s ease' }}>
+                    <IconButton size="small" className="row-chevron" aria-label={`View ${row.id}`} onClick={(e) => { e.stopPropagation(); setSelected(row); }} sx={{ opacity: 0.5, transition: transition(['opacity']) }}>
                       <ChevronRightRounded fontSize="small" />
                     </IconButton>
                   </TableCell>

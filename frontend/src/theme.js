@@ -1,92 +1,105 @@
 import { createTheme, alpha } from '@mui/material/styles';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Design tokens — one source for colour, radius, type and elevation.
+// Design tokens: one source for colour, radius, type and motion.
 // Components should use theme values (or these tokens) instead of raw hex codes.
+//
+// Direction: AI Collective's finance desk. Exact, accountable, a little warm.
+// Surfaces are a quiet graphite ramp; the one accent is the AiC magenta from the
+// company logo, used for the selection, what needs your attention and key figures.
+// Redesigned with the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
 // ─────────────────────────────────────────────────────────────────────────────
 export const tokens = {
-  bg: '#0A0C12',          // app canvas
-  surface: '#10131B',     // cards, sidebar
-  surfaceRaised: '#151925', // menus, dialogs, hovered rows
-  surfaceSunken: '#0D1017', // inputs, wells
-  border: 'rgba(255,255,255,0.07)',
-  borderStrong: 'rgba(255,255,255,0.12)',
-  text: '#F3F4F7',
-  textMuted: '#A3A9B6',
-  textSubtle: '#6E7584',
-  accent: '#6366F1',
-  accentSoft: '#818CF8',
-  radius: { sm: 8, md: 10, lg: 14, xl: 18 },
+  bgDeep: '#0F0F10',        // sidebar
+  bg: '#141415',            // app canvas
+  surface: '#19191B',       // cards
+  surfaceRaised: '#232325', // menus, dialogs, active rows, inputs
+  surfaceSunken: '#121213', // wells
+  border: 'rgba(237,237,237,0.08)',
+  borderStrong: 'rgba(237,237,237,0.14)',
+  text: '#EDEDED',
+  textMuted: '#A1A1A6',     // secondary text
+  textSubtle: '#85858B',    // meta, captions, icons
+  accent: '#F860C0',        // AiC magenta
+  accentSoft: '#F860C0',
+  accentInk: '#1F0A17',     // text on the accent
+  paper: '#F7F4EE',         // the invoice slip
+  paperInk: '#1F1B16',
+  paperMuted: '#5E554A',
+  radius: { sm: 8, md: 8, lg: 12, xl: 16 },
   font: '"Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   mono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  focusRing: '0 0 0 3px rgba(99,102,241,0.35)',
+  ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  focusRing: '0 0 0 2px #141415, 0 0 0 4px rgba(248,96,192,0.6)',
 };
 
-// Semantic tones used by status chips, stat cards and alerts
+const t = (props, ms = 150) => props.map(p => `${p} ${ms}ms ${tokens.ease}`).join(', ');
+export const transition = t;
+
+// Semantic tones for status chips and alerts. Each carries meaning; the chip itself stays
+// neutral and the tone shows as a small dot and the text colour.
 export const tones = {
-  neutral: { fg: '#C3C8D2', bg: 'rgba(148,163,184,0.10)', border: 'rgba(148,163,184,0.22)' },
-  accent:  { fg: '#A5B4FC', bg: 'rgba(99,102,241,0.12)',  border: 'rgba(99,102,241,0.30)' },
-  violet:  { fg: '#C4B5FD', bg: 'rgba(139,92,246,0.12)',  border: 'rgba(139,92,246,0.30)' },
-  info:    { fg: '#7DD3FC', bg: 'rgba(56,189,248,0.10)',  border: 'rgba(56,189,248,0.28)' },
-  success: { fg: '#6EE7B7', bg: 'rgba(16,185,129,0.11)',  border: 'rgba(16,185,129,0.30)' },
-  warning: { fg: '#FCD34D', bg: 'rgba(245,158,11,0.11)',  border: 'rgba(245,158,11,0.30)' },
-  danger:  { fg: '#FCA5A5', bg: 'rgba(239,68,68,0.11)',   border: 'rgba(239,68,68,0.30)' },
+  neutral: { fg: '#A1A1A6', dot: '#85858B', bg: 'rgba(237,237,237,0.05)', border: 'rgba(237,237,237,0.10)' },
+  accent:  { fg: '#F860C0', dot: '#F860C0', bg: 'rgba(248,96,192,0.08)', border: 'rgba(248,96,192,0.24)' },
+  violet:  { fg: '#A1A1A6', dot: '#85858B', bg: 'rgba(237,237,237,0.05)', border: 'rgba(237,237,237,0.10)' },
+  info:    { fg: '#A9B8C9', dot: '#8DA2B8', bg: 'rgba(237,237,237,0.05)', border: 'rgba(237,237,237,0.10)' },
+  success: { fg: '#4CC38A', dot: '#4CC38A', bg: 'rgba(76,195,138,0.08)', border: 'rgba(76,195,138,0.22)' },
+  warning: { fg: '#D9A441', dot: '#D9A441', bg: 'rgba(217,164,65,0.08)', border: 'rgba(217,164,65,0.22)' },
+  danger:  { fg: '#E5484D', dot: '#E5484D', bg: 'rgba(229,72,77,0.08)', border: 'rgba(229,72,77,0.24)' },
 };
 
 const theme = createTheme({
   palette: {
     mode: 'dark',
-    primary: { main: tokens.accent, light: tokens.accentSoft, dark: '#4F46E5', contrastText: '#FFFFFF' },
-    secondary: { main: '#8B5CF6', light: '#A78BFA', dark: '#7C3AED', contrastText: '#FFFFFF' },
-    success: { main: '#10B981', light: '#34D399', dark: '#059669' },
-    warning: { main: '#F59E0B', light: '#FBBF24', dark: '#D97706' },
-    error: { main: '#EF4444', light: '#F87171', dark: '#DC2626' },
-    info: { main: '#38BDF8', light: '#7DD3FC', dark: '#0284C7' },
+    // Primary actions are an off-white from the ramp with dark text; the magenta lives in smaller places
+    primary: { main: '#EDEDED', light: '#FFFFFF', dark: '#D4D4D6', contrastText: '#141415' },
+    secondary: { main: tokens.accent, light: '#FA8BD1', dark: '#D94FA6', contrastText: tokens.accentInk },
+    success: { main: '#4CC38A', light: '#6FD3A2', dark: '#35A673', contrastText: '#0C1F15' },
+    warning: { main: '#D9A441', light: '#E3B866', dark: '#B9862A', contrastText: '#1F1606' },
+    error: { main: '#E5484D', light: '#EC6E72', dark: '#C93A3F', contrastText: '#FFFFFF' },
+    info: { main: '#8DA2B8', light: '#A9B8C9', dark: '#6F859C', contrastText: '#0E141A' },
     background: { default: tokens.bg, paper: tokens.surface },
     text: { primary: tokens.text, secondary: tokens.textMuted, disabled: tokens.textSubtle },
     divider: tokens.border,
     action: {
-      hover: 'rgba(255,255,255,0.04)',
-      selected: 'rgba(99,102,241,0.12)',
-      focus: 'rgba(99,102,241,0.16)',
-      disabledBackground: 'rgba(255,255,255,0.06)',
-      disabled: 'rgba(255,255,255,0.32)',
+      hover: 'rgba(237,237,237,0.04)',
+      selected: 'rgba(237,237,237,0.07)',
+      focus: 'rgba(237,237,237,0.10)',
+      disabledBackground: 'rgba(237,237,237,0.06)',
+      disabled: 'rgba(237,237,237,0.32)',
     },
   },
   shape: { borderRadius: tokens.radius.md },
   typography: {
     fontFamily: tokens.font,
     fontSize: 14,
-    h1: { fontWeight: 650, letterSpacing: '-0.035em' },
-    h2: { fontWeight: 650, letterSpacing: '-0.03em' },
-    h3: { fontWeight: 650, letterSpacing: '-0.03em', fontSize: '2rem' },
-    h4: { fontWeight: 650, letterSpacing: '-0.025em', fontSize: '1.625rem', lineHeight: 1.25 },
-    h5: { fontWeight: 620, letterSpacing: '-0.02em', fontSize: '1.25rem', lineHeight: 1.3 },
-    h6: { fontWeight: 600, letterSpacing: '-0.015em', fontSize: '1.0625rem', lineHeight: 1.35 },
-    subtitle1: { fontWeight: 560, letterSpacing: '-0.01em' },
-    subtitle2: { fontWeight: 600, letterSpacing: '-0.005em', fontSize: '0.875rem' },
+    fontWeightBold: 600,
+    h1: { fontWeight: 500, letterSpacing: '-0.02em' },
+    h2: { fontWeight: 500, letterSpacing: '-0.02em' },
+    h3: { fontWeight: 500, letterSpacing: '-0.02em', fontSize: '2.5rem', lineHeight: 1.1 },
+    h4: { fontWeight: 500, letterSpacing: '-0.01em', fontSize: '1.75rem', lineHeight: 1.15 },
+    h5: { fontWeight: 500, letterSpacing: 0, fontSize: '1.25rem', lineHeight: 1.3 },
+    h6: { fontWeight: 500, letterSpacing: 0, fontSize: '1rem', lineHeight: 1.4 },
+    subtitle1: { fontWeight: 500, letterSpacing: 0 },
+    subtitle2: { fontWeight: 500, letterSpacing: 0, fontSize: '0.875rem' },
     body1: { fontSize: '0.9375rem', lineHeight: 1.6 },
-    body2: { fontSize: '0.875rem', lineHeight: 1.55 },
-    caption: { fontSize: '0.78rem', lineHeight: 1.45, letterSpacing: '0.005em' },
-    overline: { fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.08em', lineHeight: 1.6 },
-    button: { textTransform: 'none', fontWeight: 560, letterSpacing: '-0.005em' },
+    body2: { fontSize: '0.875rem', lineHeight: 1.5 },
+    caption: { fontSize: '0.8125rem', lineHeight: 1.45, letterSpacing: 0 },
+    // Group labels: sentence case, never uppercase with wide tracking
+    overline: { fontSize: '0.75rem', fontWeight: 500, letterSpacing: 0, lineHeight: 1.4, textTransform: 'none' },
+    button: { textTransform: 'none', fontWeight: 500, letterSpacing: 0 },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         ':root': { colorScheme: 'dark' },
         html: { WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale', textRendering: 'optimizeLegibility' },
-        body: {
-          backgroundColor: tokens.bg,
-          fontFeatureSettings: '"cv11", "ss01", "tnum"',
-          backgroundImage: 'radial-gradient(1200px 600px at 85% -10%, rgba(99,102,241,0.07), transparent 60%)',
-          backgroundAttachment: 'fixed',
-        },
-        '::selection': { background: 'rgba(99,102,241,0.35)' },
-        '*': { scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.14) transparent' },
+        body: { backgroundColor: tokens.bg, fontFeatureSettings: '"tnum"' },
+        '::selection': { background: 'rgba(248,96,192,0.32)' },
+        '*': { scrollbarWidth: 'thin', scrollbarColor: 'rgba(237,237,237,0.14) transparent' },
         '*::-webkit-scrollbar': { width: 10, height: 10 },
-        '*::-webkit-scrollbar-thumb': { background: 'rgba(255,255,255,0.12)', borderRadius: 10, border: '2px solid transparent', backgroundClip: 'content-box' },
-        '*::-webkit-scrollbar-thumb:hover': { background: 'rgba(255,255,255,0.22)', backgroundClip: 'content-box' },
+        '*::-webkit-scrollbar-thumb': { background: 'rgba(237,237,237,0.12)', borderRadius: 8, border: '2px solid transparent', backgroundClip: 'content-box' },
+        '*::-webkit-scrollbar-thumb:hover': { background: 'rgba(237,237,237,0.22)', backgroundClip: 'content-box' },
         'code, kbd, .mono': { fontFamily: tokens.mono },
         '@media (prefers-reduced-motion: reduce)': {
           '*, *::before, *::after': { animationDuration: '0.01ms !important', transitionDuration: '0.01ms !important' },
@@ -96,11 +109,7 @@ const theme = createTheme({
     MuiPaper: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-          borderRadius: tokens.radius.lg,
-          border: `1px solid ${tokens.border}`,
-        },
+        root: { backgroundImage: 'none', borderRadius: tokens.radius.lg, border: `1px solid ${tokens.border}` },
       },
     },
     MuiCard: { defaultProps: { elevation: 0 } },
@@ -111,109 +120,114 @@ const theme = createTheme({
         root: {
           borderRadius: tokens.radius.md,
           padding: '8px 16px',
-          minHeight: 38,
-          transition: 'background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .05s ease',
-          '&:active': { transform: 'translateY(0.5px)' },
+          minHeight: 36,
+          transition: t(['background-color', 'border-color', 'color', 'transform']),
+          '&:active': { transform: 'scale(0.98)' },
           '&.Mui-focusVisible': { boxShadow: tokens.focusRing },
         },
-        sizeSmall: { padding: '5px 12px', minHeight: 32, fontSize: '0.8125rem' },
-        sizeLarge: { padding: '11px 22px', minHeight: 46, fontSize: '0.9375rem' },
+        sizeSmall: { padding: '4px 12px', minHeight: 32, fontSize: '0.8125rem' },
+        sizeLarge: { padding: '12px 20px', minHeight: 44, fontSize: '0.9375rem' },
         containedPrimary: {
-          background: 'linear-gradient(180deg, #6E70F4 0%, #5B5EEA 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(0,0,0,0.4)',
-          '&:hover': { background: 'linear-gradient(180deg, #7779F6 0%, #6366F1 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 18px -6px rgba(99,102,241,0.6)' },
+          backgroundColor: '#EDEDED', color: '#141415',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)',
+          '&:hover': { backgroundColor: '#FFFFFF' },
         },
+        containedSecondary: { '&:hover': { backgroundColor: '#FA75CA' } },
         outlined: {
           borderColor: tokens.borderStrong,
           color: tokens.text,
-          '&:hover': { borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.04)' },
+          '&:hover': { borderColor: 'rgba(237,237,237,0.24)', backgroundColor: 'rgba(237,237,237,0.04)' },
         },
-        outlinedError: { color: '#FCA5A5', borderColor: 'rgba(239,68,68,0.4)', '&:hover': { borderColor: '#EF4444', backgroundColor: 'rgba(239,68,68,0.08)' } },
-        outlinedSuccess: { color: '#6EE7B7', borderColor: 'rgba(16,185,129,0.4)', '&:hover': { borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)' } },
-        outlinedWarning: { color: '#FCD34D', borderColor: 'rgba(245,158,11,0.4)', '&:hover': { borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.08)' } },
-        outlinedPrimary: { color: '#C7D2FE', borderColor: 'rgba(99,102,241,0.45)', '&:hover': { borderColor: tokens.accent, backgroundColor: 'rgba(99,102,241,0.08)' } },
-        text: { '&:hover': { backgroundColor: 'rgba(255,255,255,0.05)' } },
+        outlinedError: { color: '#EC6E72', borderColor: 'rgba(229,72,77,0.36)', '&:hover': { borderColor: '#E5484D', backgroundColor: 'rgba(229,72,77,0.08)' } },
+        outlinedSuccess: { color: '#4CC38A', borderColor: 'rgba(76,195,138,0.36)', '&:hover': { borderColor: '#4CC38A', backgroundColor: 'rgba(76,195,138,0.08)' } },
+        outlinedWarning: { color: '#D9A441', borderColor: 'rgba(217,164,65,0.36)', '&:hover': { borderColor: '#D9A441', backgroundColor: 'rgba(217,164,65,0.08)' } },
+        outlinedPrimary: { color: tokens.text, borderColor: tokens.borderStrong, '&:hover': { borderColor: 'rgba(237,237,237,0.24)', backgroundColor: 'rgba(237,237,237,0.04)' } },
+        textPrimary: { color: tokens.text },
+        text: { '&:hover': { backgroundColor: 'rgba(237,237,237,0.05)' } },
       },
     },
     MuiIconButton: {
       styleOverrides: {
         root: {
           borderRadius: tokens.radius.sm,
-          '&:hover': { backgroundColor: 'rgba(255,255,255,0.06)' },
+          transition: t(['background-color', 'color']),
+          '&:hover': { backgroundColor: 'rgba(237,237,237,0.06)' },
           '&.Mui-focusVisible': { boxShadow: tokens.focusRing },
         },
       },
     },
+    MuiLink: { styleOverrides: { root: { color: tokens.text, textDecorationColor: 'rgba(237,237,237,0.32)', '&:hover': { textDecorationColor: tokens.text } } } },
     MuiInputLabel: {
       styleOverrides: {
-        root: { color: tokens.textMuted, '&.Mui-focused': { color: tokens.accentSoft } },
-        asterisk: { color: '#F87171' },
+        root: { color: tokens.textMuted, '&.Mui-focused': { color: tokens.text } },
+        asterisk: { color: tokens.textSubtle },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
           borderRadius: tokens.radius.md,
-          backgroundColor: 'rgba(255,255,255,0.025)',
-          transition: 'background-color .15s ease, box-shadow .15s ease',
-          '& .MuiOutlinedInput-notchedOutline': { borderColor: tokens.borderStrong, transition: 'border-color .15s ease' },
-          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.22)' },
-          '&.Mui-focused': { backgroundColor: 'rgba(99,102,241,0.04)', boxShadow: '0 0 0 3px rgba(99,102,241,0.18)' },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: tokens.accent, borderWidth: 1 },
-          '&.Mui-disabled': { backgroundColor: 'rgba(255,255,255,0.015)' },
-          '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(239,68,68,0.6)' },
+          backgroundColor: 'rgba(237,237,237,0.03)',
+          transition: t(['background-color', 'box-shadow']),
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: tokens.borderStrong, transition: t(['border-color']) },
+          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(237,237,237,0.24)' },
+          '&.Mui-focused': { backgroundColor: 'rgba(237,237,237,0.04)' },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(237,237,237,0.56)', borderWidth: 1 },
+          '&.Mui-disabled': { backgroundColor: 'rgba(237,237,237,0.015)' },
+          '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(229,72,77,0.6)' },
         },
         input: { '&::placeholder': { color: tokens.textSubtle, opacity: 1 } },
       },
     },
-    MuiFormHelperText: { styleOverrides: { root: { marginLeft: 2, marginTop: 6, color: tokens.textSubtle } } },
+    MuiFormHelperText: { styleOverrides: { root: { marginLeft: 0, marginTop: 4, color: tokens.textSubtle } } },
     MuiTextField: { defaultProps: { variant: 'outlined' } },
     MuiSelect: { defaultProps: { MenuProps: { PaperProps: { sx: { mt: 0.5 } } } } },
     MuiMenu: {
       styleOverrides: {
         paper: { backgroundColor: tokens.surfaceRaised, border: `1px solid ${tokens.borderStrong}`, boxShadow: '0 16px 40px -12px rgba(0,0,0,0.6)' },
-        list: { padding: 6 },
+        list: { padding: 4 },
       },
     },
     MuiMenuItem: {
       styleOverrides: {
         root: {
-          borderRadius: tokens.radius.sm,
+          borderRadius: 6,
           fontSize: '0.875rem',
           minHeight: 36,
-          '&.Mui-selected': { backgroundColor: 'rgba(99,102,241,0.14)' },
-          '&.Mui-selected:hover': { backgroundColor: 'rgba(99,102,241,0.2)' },
+          '&.Mui-selected': { backgroundColor: 'rgba(237,237,237,0.08)' },
+          '&.Mui-selected:hover': { backgroundColor: 'rgba(237,237,237,0.12)' },
         },
       },
     },
     MuiAutocomplete: {
       styleOverrides: {
         paper: { backgroundColor: tokens.surfaceRaised, border: `1px solid ${tokens.borderStrong}`, boxShadow: '0 16px 40px -12px rgba(0,0,0,0.6)', marginTop: 4 },
-        listbox: { padding: 6, '& .MuiAutocomplete-option': { borderRadius: tokens.radius.sm, fontSize: '0.875rem' } },
+        listbox: { padding: 4, '& .MuiAutocomplete-option': { borderRadius: 6, fontSize: '0.875rem' } },
       },
     },
     MuiChip: {
       styleOverrides: {
-        root: { borderRadius: tokens.radius.sm, fontWeight: 560, letterSpacing: '0.005em' },
+        root: { borderRadius: 6, fontWeight: 500, letterSpacing: 0 },
         sizeSmall: { height: 24, fontSize: '0.75rem' },
         outlined: { borderColor: tokens.borderStrong },
-        label: { paddingLeft: 9, paddingRight: 9 },
-        icon: { marginLeft: 7 },
+        label: { paddingLeft: 8, paddingRight: 8 },
+        icon: { marginLeft: 8 },
       },
     },
+    MuiBadge: { styleOverrides: { badge: { fontFamily: tokens.mono, fontWeight: 500 } } },
     MuiTableContainer: { styleOverrides: { root: { borderRadius: tokens.radius.lg } } },
     MuiTableCell: {
       styleOverrides: {
-        root: { borderBottom: `1px solid ${tokens.border}`, padding: '13px 16px', fontSize: '0.875rem' },
+        root: { borderBottom: `1px solid ${tokens.border}`, padding: '12px 16px', fontSize: '0.875rem' },
         head: {
           color: tokens.textSubtle,
-          fontSize: '0.6875rem',
-          fontWeight: 600,
-          letterSpacing: '0.07em',
-          textTransform: 'uppercase',
-          backgroundColor: 'rgba(255,255,255,0.015)',
-          paddingTop: 11,
-          paddingBottom: 11,
+          fontSize: '0.75rem',
+          fontWeight: 500,
+          letterSpacing: 0,
+          textTransform: 'none',
+          backgroundColor: 'transparent',
+          paddingTop: 12,
+          paddingBottom: 12,
           whiteSpace: 'nowrap',
         },
       },
@@ -221,9 +235,10 @@ const theme = createTheme({
     MuiTableRow: {
       styleOverrides: {
         root: {
-          transition: 'background-color .12s ease',
+          transition: t(['background-color'], 120),
           '&:last-child td': { borderBottom: 0 },
-          '&.MuiTableRow-hover:hover': { backgroundColor: 'rgba(255,255,255,0.025)' },
+          '&.MuiTableRow-hover:hover': { backgroundColor: 'rgba(237,237,237,0.03)' },
+          '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: 'rgba(237,237,237,0.06)' },
         },
       },
     },
@@ -238,41 +253,42 @@ const theme = createTheme({
       },
     },
     MuiBackdrop: {
-      styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgba(4,6,10,0.72)', backdropFilter: 'blur(4px)' } } },
+      styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgba(8,8,9,0.72)' } } },
     },
-    MuiDialogTitle: { styleOverrides: { root: { fontSize: '1.0625rem', fontWeight: 620, letterSpacing: '-0.015em', padding: '20px 24px 12px' } } },
+    MuiDialogTitle: { styleOverrides: { root: { fontSize: '1.0625rem', fontWeight: 500, letterSpacing: 0, padding: '20px 24px 12px' } } },
     MuiDialogContent: { styleOverrides: { root: { padding: '8px 24px 20px' } } },
-    MuiDialogActions: { styleOverrides: { root: { padding: '14px 24px 20px', gap: 8, borderTop: `1px solid ${tokens.border}` } } },
+    MuiDialogActions: { styleOverrides: { root: { padding: '16px 24px 20px', gap: 8, borderTop: `1px solid ${tokens.border}` } } },
     MuiDrawer: { styleOverrides: { paper: { backgroundColor: tokens.surface, backgroundImage: 'none', borderColor: tokens.border } } },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: tokens.radius.md, border: '1px solid', fontSize: '0.875rem', alignItems: 'flex-start' },
-        standardSuccess: { backgroundColor: tones.success.bg, borderColor: tones.success.border, color: '#D1FAE5', '& .MuiAlert-icon': { color: '#34D399' } },
-        standardError: { backgroundColor: tones.danger.bg, borderColor: tones.danger.border, color: '#FEE2E2', '& .MuiAlert-icon': { color: '#F87171' } },
-        standardWarning: { backgroundColor: tones.warning.bg, borderColor: tones.warning.border, color: '#FEF3C7', '& .MuiAlert-icon': { color: '#FBBF24' } },
-        standardInfo: { backgroundColor: tones.accent.bg, borderColor: tones.accent.border, color: '#E0E7FF', '& .MuiAlert-icon': { color: '#A5B4FC' } },
-        message: { paddingTop: 9 },
-        icon: { paddingTop: 9 },
+        root: { borderRadius: tokens.radius.md, border: '1px solid', fontSize: '0.875rem', alignItems: 'flex-start', color: tokens.text },
+        standardSuccess: { backgroundColor: tones.success.bg, borderColor: tones.success.border, '& .MuiAlert-icon': { color: tones.success.fg } },
+        standardError: { backgroundColor: tones.danger.bg, borderColor: tones.danger.border, '& .MuiAlert-icon': { color: tones.danger.fg } },
+        standardWarning: { backgroundColor: tones.warning.bg, borderColor: tones.warning.border, '& .MuiAlert-icon': { color: tones.warning.fg } },
+        standardInfo: { backgroundColor: 'rgba(237,237,237,0.04)', borderColor: tokens.borderStrong, '& .MuiAlert-icon': { color: tokens.textMuted } },
+        message: { paddingTop: 8 },
+        icon: { paddingTop: 8 },
       },
     },
     MuiTooltip: {
       defaultProps: { arrow: true },
       styleOverrides: {
-        tooltip: { backgroundColor: '#1E2230', border: `1px solid ${tokens.borderStrong}`, fontSize: '0.75rem', fontWeight: 500, padding: '6px 10px', borderRadius: 8 },
-        arrow: { color: '#1E2230' },
+        tooltip: { backgroundColor: tokens.surfaceRaised, border: `1px solid ${tokens.borderStrong}`, color: tokens.text, fontSize: '0.75rem', fontWeight: 400, padding: '4px 8px', borderRadius: 6 },
+        arrow: { color: tokens.surfaceRaised },
       },
     },
     MuiDivider: { styleOverrides: { root: { borderColor: tokens.border } } },
     MuiTabs: {
       styleOverrides: {
         root: { minHeight: 40 },
-        indicator: { height: 2, borderRadius: 2, backgroundColor: tokens.accentSoft },
+        indicator: { height: 2, borderRadius: 2, backgroundColor: tokens.accent },
       },
     },
     MuiTab: {
       styleOverrides: {
         root: {
-          minHeight: 40, textTransform: 'none', fontWeight: 560, fontSize: '0.875rem', color: tokens.textMuted, padding: '8px 14px', minWidth: 0,
+          minHeight: 40, textTransform: 'none', fontWeight: 500, fontSize: '0.875rem', color: tokens.textMuted, padding: '8px 12px', minWidth: 0,
+          transition: t(['color']),
           '&.Mui-selected': { color: tokens.text },
         },
       },
@@ -280,30 +296,37 @@ const theme = createTheme({
     MuiSwitch: {
       styleOverrides: {
         switchBase: { '&.Mui-checked + .MuiSwitch-track': { opacity: 1 } },
-        track: { backgroundColor: 'rgba(255,255,255,0.18)', opacity: 1 },
+        track: { backgroundColor: 'rgba(237,237,237,0.18)', opacity: 1 },
       },
     },
+    MuiCheckbox: { styleOverrides: { root: { color: tokens.textSubtle, '&.Mui-checked': { color: tokens.text } } } },
+    MuiRadio: { styleOverrides: { root: { color: tokens.textSubtle, '&.Mui-checked': { color: tokens.text } } } },
     MuiStepIcon: {
       styleOverrides: {
-        root: { color: 'rgba(255,255,255,0.12)', '&.Mui-active': { color: tokens.accent }, '&.Mui-completed': { color: '#10B981' } },
-        text: { fontWeight: 700, fill: '#fff' },
+        root: { color: 'rgba(237,237,237,0.12)', '&.Mui-active': { color: tokens.text }, '&.Mui-completed': { color: tones.success.fg } },
+        text: { fontWeight: 500, fill: tokens.bg },
       },
     },
     MuiStepConnector: { styleOverrides: { line: { borderColor: tokens.borderStrong } } },
-    MuiAvatar: { styleOverrides: { root: { fontWeight: 600, fontSize: '0.875rem' } } },
+    MuiAvatar: { styleOverrides: { root: { fontWeight: 500, fontSize: '0.8125rem' } } },
     MuiLinearProgress: {
-      styleOverrides: { root: { borderRadius: 99, height: 6, backgroundColor: 'rgba(255,255,255,0.06)' }, bar: { borderRadius: 99 } },
+      styleOverrides: { root: { borderRadius: 4, height: 4, backgroundColor: 'rgba(237,237,237,0.08)' }, bar: { borderRadius: 4 } },
     },
-    MuiSkeleton: { styleOverrides: { root: { backgroundColor: 'rgba(255,255,255,0.06)' } } },
+    MuiCircularProgress: { defaultProps: { color: 'inherit' } },
+    MuiSkeleton: { styleOverrides: { root: { backgroundColor: 'rgba(237,237,237,0.06)' } } },
     MuiListItemButton: {
-      styleOverrides: { root: { borderRadius: tokens.radius.sm, '&.Mui-focusVisible': { boxShadow: tokens.focusRing } } },
+      styleOverrides: { root: { borderRadius: tokens.radius.sm, transition: t(['background-color', 'color']), '&.Mui-focusVisible': { boxShadow: tokens.focusRing } } },
     },
     MuiAppBar: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: 'none' } } },
+    MuiToggleButtonGroup: { styleOverrides: { root: { gap: 0 } } },
     MuiToggleButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none', borderColor: tokens.borderStrong, color: tokens.textMuted, fontWeight: 560, fontSize: '0.8125rem', padding: '6px 12px',
-          '&.Mui-selected': { color: tokens.text, backgroundColor: 'rgba(99,102,241,0.16)', '&:hover': { backgroundColor: 'rgba(99,102,241,0.22)' } },
+          textTransform: 'none', borderColor: tokens.borderStrong, color: tokens.textMuted, fontWeight: 500, fontSize: '0.8125rem', padding: '6px 12px',
+          transition: t(['background-color', 'color']),
+          '&:hover': { backgroundColor: 'rgba(237,237,237,0.04)' },
+          '&.Mui-selected': { color: tokens.text, backgroundColor: 'rgba(237,237,237,0.10)', '&:hover': { backgroundColor: 'rgba(237,237,237,0.14)' } },
+          '&.Mui-focusVisible': { boxShadow: tokens.focusRing },
         },
       },
     },

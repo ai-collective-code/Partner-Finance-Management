@@ -5,7 +5,7 @@ import {
   useMediaQuery, useTheme,
 } from '@mui/material';
 import {
-  SearchRounded, AddRounded, InboxRounded, ChevronRightRounded, PendingActionsRounded,
+  SearchRounded, AddRounded, InboxRounded, ChevronRightRounded, 
   TaskAltRounded, PaymentsRounded, ReceiptLongRounded, ArrowForwardRounded,
 } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
@@ -16,6 +16,7 @@ import SubmitRequest from './SubmitRequest';
 import SubmitSalaryRequest from './SubmitSalaryRequest';
 import RequestDrawer from '../components/RequestDrawer';
 import { PageHeader, StatCard, StatusChip, PipelineProgress, EmptyState, Code, RequestCardList } from '../components/ui';
+import { transition } from '../theme';
 import { formatINR, formatINRCompact, formatRelative, formatDate } from '../utils/format';
 import { OPEN_STATUSES } from '../utils/status';
 
@@ -123,7 +124,7 @@ const Dashboard = () => {
       {/* Stats */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
         {AWAITING_ME[user?.role] ? (
-          <StatCard label="Waiting on you" value={stats.awaiting} icon={<PendingActionsRounded />} tone="warning" loading={loading}
+          <StatCard label="Waiting on you" value={stats.awaiting} attention={stats.awaiting > 0} loading={loading}
             hint={stats.awaiting ? 'Open Approvals to act' : 'All caught up'} onClick={() => navigate('/finance')} />
         ) : (
           <StatCard label="Total requests" value={stats.total} icon={<ReceiptLongRounded />} tone="accent" loading={loading} />
@@ -208,7 +209,7 @@ const Dashboard = () => {
                       aria-label={`View ${row.id}`}
                       onClick={(e) => { e.stopPropagation(); setSelected(row); }}
                       className="row-chevron"
-                      sx={{ opacity: 0.5, transition: 'all .15s ease' }}
+                      sx={{ opacity: 0.5, transition: transition(['opacity']) }}
                     >
                       <ChevronRightRounded fontSize="small" />
                     </IconButton>

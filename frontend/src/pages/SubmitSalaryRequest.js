@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
 import { generateInvoicePdf } from '../utils/generateInvoicePdf';
 import AuthedFile from '../components/AuthedFile';
-import { PageHeader, SectionCard, ToneChip, ChecklistCard, FileDropZone, EmptyState } from '../components/ui';
+import { PageHeader, SectionCard, ToneChip, ChecklistCard, FileDropZone, EmptyState, PaperSlip, SLIP_RULE } from '../components/ui';
 import { tokens, tones } from '../theme';
 import { formatINR, parseMsg, localToday } from '../utils/format';
 
@@ -466,28 +466,27 @@ const SubmitSalaryRequest = () => {
 
         {/* ── SUMMARY (sticky on desktop) ── */}
         <Box sx={{ position: { lg: 'sticky' }, top: { lg: 80 }, display: 'grid', gap: 2 }}>
-          <Paper sx={{ p: 2.75, overflow: 'hidden', position: 'relative' }}>
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(400px 180px at 100% 0%, rgba(99,102,241,0.16), transparent 70%)', pointerEvents: 'none' }} />
-            <Box sx={{ position: 'relative' }}>
+          <PaperSlip>
+            <Box>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>Net payable{monthLabel ? ` · ${monthLabel}` : ''}</Typography>
-              <Typography sx={{ fontSize: 34, fontWeight: 650, letterSpacing: '-0.035em', lineHeight: 1.15, mt: 0.25, fontFeatureSettings: '"tnum"' }}>
+              <Typography sx={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.15, mt: 0.5, fontFeatureSettings: '"tnum"' }}>
                 {formatINR(netAmount)}
               </Typography>
-              <Box sx={{ display: 'grid', gap: 0.75, mt: 2, pt: 2, borderTop: `1px solid ${tokens.border}` }}>
+              <Box sx={{ display: 'grid', gap: 1, mt: 2, pt: 2, borderTop: `1px solid ${SLIP_RULE}` }}>
                 {[['Base salary', formatINR(base)], ['Deductions', ded ? `− ${formatINR(ded)}` : formatINR(0)]].map(([k, v]) => (
                   <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>{k}</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 520, fontFeatureSettings: '"tnum"' }}>{v}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500, fontFeatureSettings: '"tnum"' }}>{v}</Typography>
                   </Box>
                 ))}
               </Box>
             </Box>
-          </Paper>
+          </PaperSlip>
 
           <ChecklistCard items={checklist} done={done} />
 
           {!fileHash && (
-            <Paper sx={{ p: 2.5, borderColor: tones.warning.border, bgcolor: 'rgba(245,158,11,0.04)' }}>
+            <Paper sx={{ p: 2.5, borderColor: tones.warning.border, bgcolor: 'rgba(217,164,65,0.04)' }}>
               <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 <ReceiptLongRounded sx={{ fontSize: 18, color: tones.warning.fg }} /> No payslip to hand?
               </Typography>

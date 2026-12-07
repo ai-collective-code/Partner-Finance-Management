@@ -16,8 +16,8 @@ import {
   CheckCircleRounded, ReceiptLongRounded, ArrowForwardRounded,
   UploadFileRounded, AccountBalanceRounded,
 } from '@mui/icons-material';
-import { PageHeader, SectionCard, ToneChip, KeyValue, Code, ChecklistCard } from '../components/ui';
-import { tokens, tones } from '../theme';
+import { PageHeader, SectionCard, ToneChip, KeyValue, Code, ChecklistCard, PaperSlip, SLIP_RULE } from '../components/ui';
+import { tokens, tones, transition } from '../theme';
 import { formatINR, parseMsg, localToday } from '../utils/format';
 
 const OUR_COMPANY_STATE = 'Uttar Pradesh';
@@ -709,19 +709,19 @@ const SubmitRequest = () => {
                 onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files?.[0]) handleFileUpload({ target: { files: e.dataTransfer.files } }); }}
                 sx={{
                   display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer',
-                  px: 3, py: 5, borderRadius: `${tokens.radius.lg}px`, border: '1.5px dashed',
-                  borderColor: dragOver ? tokens.accent : tokens.borderStrong,
-                  bgcolor: dragOver ? 'rgba(99,102,241,0.08)' : 'rgba(255,255,255,0.015)',
-                  transition: 'all .15s ease',
-                  '&:hover': { borderColor: 'rgba(99,102,241,0.6)', bgcolor: 'rgba(99,102,241,0.05)' },
+                  px: 3, py: 5, borderRadius: `${tokens.radius.lg}px`, border: '1px dashed',
+                  borderColor: dragOver ? 'rgba(237,237,237,0.48)' : tokens.borderStrong,
+                  bgcolor: dragOver ? 'rgba(237,237,237,0.05)' : 'rgba(237,237,237,0.015)',
+                  transition: transition(['border-color', 'background-color']),
+                  '&:hover': { borderColor: 'rgba(237,237,237,0.32)', bgcolor: 'rgba(237,237,237,0.03)' },
                   '&:focus-within': { boxShadow: tokens.focusRing },
                 }}
               >
                 <input type="file" hidden accept="image/*,.webp,.heic,.heif,.pdf" onChange={handleFileUpload} />
-                <Box sx={{ width: 44, height: 44, borderRadius: '12px', display: 'grid', placeItems: 'center', mb: 1.5, bgcolor: 'rgba(99,102,241,0.14)', color: tokens.accentSoft }}>
-                  <CloudUploadRounded />
+                <Box sx={{ width: 40, height: 40, borderRadius: '10px', display: 'grid', placeItems: 'center', mb: 1.5, bgcolor: tokens.surfaceRaised, border: `1px solid ${tokens.border}`, color: 'text.secondary' }}>
+                  <CloudUploadRounded sx={{ fontSize: 20 }} />
                 </Box>
-                <Typography variant="subtitle2">Drop your invoice here, or <Box component="span" sx={{ color: tokens.accentSoft }}>browse</Box></Typography>
+                <Typography variant="subtitle2">Drop your invoice here, or <Box component="span" sx={{ textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: 'rgba(237,237,237,0.4)' }}>browse</Box></Typography>
                 <Typography variant="caption" sx={{ color: 'text.disabled', mt: 0.5 }}>PDF, JPG, PNG, WEBP, HEIC and more · up to 10 MB</Typography>
               </Box>
             )}
@@ -775,10 +775,10 @@ const SubmitRequest = () => {
 
                 {/* Detected data */}
                 {ocrData && (
-                  <Box sx={{ p: 2.25, borderRadius: `${tokens.radius.lg}px`, border: `1px solid ${tones.accent.border}`, background: 'linear-gradient(160deg, rgba(99,102,241,0.10), rgba(139,92,246,0.04))' }}>
+                  <Box sx={{ p: 2.25, borderRadius: `${tokens.radius.lg}px`, border: `1px solid ${tokens.border}`, bgcolor: tokens.surfaceRaised }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
                       <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <AutoAwesome sx={{ fontSize: 17, color: tones.violet.fg }} /> Details we found
+                        <AutoAwesome sx={{ fontSize: 16, color: 'text.secondary' }} /> Details we found
                       </Typography>
                       <Tooltip title={`Read by ${ocrData.ocr_engine}`}>
                         <span><ToneChip tone={ocrData.ocr_confidence >= 80 ? 'success' : ocrData.ocr_confidence >= 50 ? 'warning' : 'danger'} label={`${ocrData.ocr_confidence}% confident`} /></span>
@@ -957,7 +957,7 @@ const SubmitRequest = () => {
               </Grid>
             </Grid>
 
-            <Box sx={{ mt: 2.5, p: 2, borderRadius: `${tokens.radius.md}px`, border: `1px solid ${isGst ? tones.accent.border : tokens.border}`, bgcolor: isGst ? 'rgba(99,102,241,0.05)' : 'transparent', transition: 'all .15s ease' }}>
+            <Box sx={{ mt: 2.5, p: 2, borderRadius: `${tokens.radius.md}px`, border: `1px solid ${isGst ? tokens.borderStrong : tokens.border}`, bgcolor: isGst ? 'rgba(237,237,237,0.03)' : 'transparent', transition: transition(['border-color', 'background-color']) }}>
               <FormControlLabel
                 sx={{ m: 0, width: '100%', justifyContent: 'space-between' }}
                 labelPlacement="start"
@@ -1070,14 +1070,13 @@ const SubmitRequest = () => {
 
         {/* ── SUMMARY (sticky on desktop) ── */}
         <Box sx={{ position: { lg: 'sticky' }, top: { lg: 80 }, display: 'grid', gap: 2 }}>
-          <Paper sx={{ p: 2.75, overflow: 'hidden', position: 'relative' }}>
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(400px 180px at 100% 0%, rgba(99,102,241,0.16), transparent 70%)', pointerEvents: 'none' }} />
-            <Box sx={{ position: 'relative' }}>
+          <PaperSlip>
+            <Box>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>Total payable</Typography>
-              <Typography sx={{ fontSize: 34, fontWeight: 650, letterSpacing: '-0.035em', lineHeight: 1.15, mt: 0.25, fontFeatureSettings: '"tnum"' }}>
+              <Typography sx={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.15, mt: 0.5, fontFeatureSettings: '"tnum"' }}>
                 {formatINR(total)}
               </Typography>
-              <Box sx={{ display: 'grid', gap: 0.75, mt: 2, pt: 2, borderTop: `1px solid ${tokens.border}` }}>
+              <Box sx={{ display: 'grid', gap: 1, mt: 2, pt: 2, borderTop: `1px solid ${SLIP_RULE}` }}>
                 {[
                   ['Base amount', formatINR(parseFloat(baseAmount) || 0)],
                   [isGst ? (state === OUR_COMPANY_STATE ? 'CGST + SGST' : 'IGST') : 'GST', isGst ? formatINR(gstAmount) : 'Not applied'],
@@ -1085,18 +1084,18 @@ const SubmitRequest = () => {
                 ].map(([k, v]) => (
                   <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>{k}</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 520, fontFeatureSettings: '"tnum"' }}>{v}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500, fontFeatureSettings: '"tnum"' }}>{v}</Typography>
                   </Box>
                 ))}
               </Box>
             </Box>
-          </Paper>
+          </PaperSlip>
 
           <ChecklistCard items={checklist} done={done} />
 
           {/* Generate an invoice when the partner has no document */}
           {!fileHash && (
-            <Paper sx={{ p: 2.5, borderColor: tones.warning.border, bgcolor: 'rgba(245,158,11,0.04)' }}>
+            <Paper sx={{ p: 2.5, borderColor: tones.warning.border, bgcolor: 'rgba(217,164,65,0.04)' }}>
               <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 <ReceiptLongRounded sx={{ fontSize: 18, color: tones.warning.fg }} /> No invoice document?
               </Typography>
