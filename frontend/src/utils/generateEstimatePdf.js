@@ -100,14 +100,14 @@ export function generateEstimatePdf(doc, company = {}) {
   row(ROW);
 
   // ── Company, customer, estimate number and date. Details the company sheet has no place for
-  // (valid until, references, PO, AiC code, place of supply) fill the empty cells on the right.
+  // (valid until, references, PO, AiC code) fill the empty cells on the right, only when entered.
+  // The sheet carries no place of supply, so none is printed.
   const extra = [
     doc.due_date && ['Valid Until', fmtDate(doc.due_date)],
     doc.ref_no && ['Ref No', doc.ref_no],
     doc.ref_date && ['Ref Date', fmtDate(doc.ref_date)],
     doc.po_number && ['PO No.', doc.po_number],
     doc.project_code && ['AiC Code', doc.project_code],
-    doc.client_state && ['Place of Supply', doc.client_state],
   ].filter(Boolean);
   const nextMeta = () => (extra.length ? meta(extra.shift()) : []);
 
