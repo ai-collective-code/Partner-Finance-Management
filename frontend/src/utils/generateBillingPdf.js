@@ -71,8 +71,8 @@ const MIN_FIT = 5.5; // smallest font size text is shrunk to
 
 export function generateBillingPdf(doc, company = {}) {
   const stage = doc.doc_type === 'INV' ? (doc.billing_stage || 'FULL') : 'FULL';
-  // Advance invoices have their own layout, matching the company's proforma
-  if (stage === 'ADVANCE') return generateAdvancePdf(doc, company);
+  // Proforma Invoices and advance invoices share the company's proforma layout (PI-2026/031)
+  if (doc.doc_type === 'PI' || stage === 'ADVANCE') return generateAdvancePdf(doc, company);
   // Estimates follow the company's estimate sheet
   if (doc.doc_type === 'EST') return generateEstimatePdf(doc, company);
 
