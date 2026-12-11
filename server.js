@@ -2465,10 +2465,19 @@ const BILLING_ROLES = ['FIN', 'OWN', 'ADM'];
 // An advance is adjusted in at most one final invoice (adjusted_in); cancelling that final frees it again.
 const BILLING_STAGES = { FULL: 'Full invoice', ADVANCE: 'Advance invoice', FINAL: 'Final invoice' };
 
+// The company's own details as they appear on its invoices, estimates and proformas. Used when the
+// BILLING_COMPANY_* settings are not set, so a fresh deploy still prints the right company block;
+// setting a BILLING_COMPANY_* variable overrides the matching default.
+const DEFAULT_BILLING_COMPANY = {
+  name: 'AI Collective Private Limited',
+  address: 'B-1501, AMRAPALI PLATINUM, SECTOR-119, NOIDA, UTTAR PRADESH-201301',
+  gstin: '09ABFCA2564E1ZS',
+};
+
 const billingCompany = () => ({
-  name: process.env.BILLING_COMPANY_NAME || 'AI Collective',
-  address: process.env.BILLING_COMPANY_ADDRESS || '',
-  gstin: process.env.BILLING_COMPANY_GSTIN || '',
+  name: process.env.BILLING_COMPANY_NAME || DEFAULT_BILLING_COMPANY.name,
+  address: process.env.BILLING_COMPANY_ADDRESS || DEFAULT_BILLING_COMPANY.address,
+  gstin: process.env.BILLING_COMPANY_GSTIN || DEFAULT_BILLING_COMPANY.gstin,
   pan: process.env.BILLING_COMPANY_PAN || '',
   // Same default as OUR_COMPANY_STATE in the partner form (SubmitRequest.js)
   state: process.env.BILLING_COMPANY_STATE || 'Uttar Pradesh',
